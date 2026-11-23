@@ -1,0 +1,355 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Certificate;
+use App\Models\CertificateBatch;
+use App\Models\Template;
+use App\Models\User;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Filesystem\FilesystemAdapter;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
+
+class ParticipantController extends Controller
+{
+    private function fileToDataUri(string $diskName, ?string $path): ?string
+    {
+        if (!$path) {
+            return null;
+        }
+
+        /** @var FilesystemAdapter $disk */
+        $disk = Storage::disk($diskName);
+
+        if (!$disk->exists($path)) {
+            return null;
+        }
+
+        $fullPath = $disk->path($path);
+        $mimeType = function_exists('mime_content_type')
+            ? (mime_content_type($fullPath) ?: 'image/png')
+            : 'image/png';
+
+        $content = $disk->get($path);
+
+        return 'data:' . $mimeType . ';base64,' . base64_encode($content);
+    }
+
+    private function signerQrDataUri(?string $verificationCode): ?string
+    {
+        if (!$verificationCode) {
+            return null;
+        }
+
+        $url = route('certificates.signer', ['verification_code' => $verificationCode]);
+
+        $svg = QrCode::format('svg')
+            ->size(110)
+            ->margin(1)
+            ->errorCorrection('M')
+            ->generate($url);
+
+        return 'data:image/svg+xml;base64,' . base64_encode((string) $svg);
+    }
+
+    private function templateBackgroundDataUri(?string $templateSlug): ?string
+    {
+        if (!$templateSlug) {
+            return null;
+        }
+
+        $customTemplate = Template::query()
+            ->where('slug', $templateSlug)
+            ->where('is_active', true)
+            ->first();
+
+        if (!$customTemplate || !$customTemplate->image_path) {
+            return null;
+        }
+
+        return $this->fileToDataUri('public', $customTemplate->image_path);
+    }
+
+    private function signatureDataUri(?string $path): ?string
+    {
+        return $this->fileToDataUri('local', $path);
+    }
+
+    public function downloadTemplate()
+    {
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Data Peserta');
+
+        $sheet->fromArray([
+            ['No', 'Nama Peserta', 'Asal Instansi'],
+            [1, 'Ahmad Fauzi', 'Politeknik Mardira Indonesia'],
+            [2, 'Siti Rahma', 'Universitas Majalengka'],
+        ]);
+
+        $sheet->getStyle('A1:C1')->getFont()->setBold(true);
+
+        foreach (['A', 'B', 'C'] as $column) {
+            $sheet->getColumnDimension($column)->setAutoSize(true);
+        }
+
+        $writer = new Xlsx($spreadsheet);
+
+        return response()->streamDownload(
+            function () use ($writer) {
+                $writer->save('php://output');
+            },
+            'Template_Peserta_Certify.xlsx'
+        );
+    }
+
+    public function preview(Request $request)
+    {
+        $hasSavedParticipants = count(session('certificateParticipants', [])) > 0;
+        $request->validate([
+            'excel_file' => [
+                $hasSavedParticipants ? 'nullable' : 'required',
+                'file',
+                'mimes:xlsx,xls',
+                'max:5120',
+            ],
+            'signature' => 'nullable|image|mimes:png,jpg,jpeg|max:2048',
+            'organization_name' => 'nullable|string|max:255',
+            'event_name' => 'nullable|string|max:255',
+            'event_date' => 'nullable|date',
+            'description' => 'nullable|string|max:2000',
+            'signer_name' => 'nullable|string|max:255',
+            'signer_position' => 'nullable|string|max:255',
+            'quantity' => 'nullable|integer|min:1',
+            'template' => [
+                'required',
+                'string',
+                function ($attribute, mixed $value, \Closure $fail): void {
+                    $builtIn = ['elegant-gold', 'modern-blue', 'academic-green', 'classic-black'];
+                    $existsInDb = Template::query()
+                        ->where('slug', (string) $value)
+                        ->where('is_active', true)
+                        ->exists();
+
+                    if (!in_array($value, $builtIn, true) && !$existsInDb) {
+                        $fail("Field {$attribute} tidak valid atau template tidak aktif.");
+                    }
+                },
+            ],
+        ]);
+
+        $participants = session('certificateParticipants', []);
+
+        if ($request->hasFile('excel_file')) {
+            $file = $request->file('excel_file');
+            $spreadsheet = IOFactory::load($file->getRealPath());
+            $rows = $spreadsheet->getActiveSheet()->toArray();
+
+            if (count($rows) < 2) {
+                return back()->withInput()->withErrors([
+                    'excel_file' => 'File Excel belum memiliki data peserta.',
+                ]);
+            }
+
+            $headers = array_map(
+                fn ($value) => strtolower(trim((string) $value)),
+                $rows[0]
+            );
+
+            $nameIndex = array_search('nama peserta', $headers, true);
+            $institutionIndex = array_search('asal instansi', $headers, true);
+
+            if ($nameIndex === false || $institutionIndex === false) {
+                return back()->withInput()->withErrors([
+                    'excel_file' => 'Format kolom Excel tidak sesuai template Certify.',
+                ]);
+            }
+
+            $participants = [];
+
+            foreach (array_slice($rows, 1) as $row) {
+                $name = trim((string) ($row[$nameIndex] ?? ''));
+
+                if ($name !== '') {
+                    $participants[] = [
+                        'name' => $name,
+                        'institution' => trim((string) ($row[$institutionIndex] ?? '')),
+                    ];
+                }
+            }
+
+            if (count($participants) === 0) {
+                return back()->withInput()->withErrors([
+                    'excel_file' => 'Tidak ditemukan nama peserta dalam file Excel.',
+                ]);
+            }
+        }
+
+        $newCount = count($participants);
+
+        /** @var User|null $currentUser */
+        $currentUser = Auth::user();
+        $freeToUse = 0;
+        $paidToUse = 0;
+
+        if ($currentUser && ($currentUser->role ?? 'user') !== 'admin') {
+            $freeLimit = (int) ($currentUser->free_quota_limit ?? 5);
+            $freeUsed = min((int) ($currentUser->free_certificates_used ?? 0), $freeLimit);
+            $freeRemaining = max(0, $freeLimit - $freeUsed);
+            $paidRemaining = (int) ($currentUser->paid_quota ?? 0);
+
+            $freeToUse = min($newCount, $freeRemaining);
+            $paidToUse = $newCount - $freeToUse;
+
+            if ($paidToUse > $paidRemaining) {
+                $kurang = $paidToUse - $paidRemaining;
+                $biaya = number_format($kurang * 2000, 0, ',', '.');
+
+                return redirect()
+                    ->route('user.subscription.index')
+                    ->withErrors([
+                        'quota' => "Kuota sertifikat tidak mencukupi (kurang {$kurang} kuota / Rp{$biaya}). Silakan beli kuota tambahan Rp2.000 per sertifikat.",
+                    ]);
+            }
+        }
+
+        $certificateData = $request->only([
+            'organization_name',
+            'event_name',
+            'event_date',
+            'description',
+            'signer_name',
+            'signer_position',
+            'quantity',
+            'template',
+        ]);
+
+        if ($request->hasFile('signature')) {
+            $previousSignature = session('certificateSignature');
+            if ($previousSignature) {
+                Storage::disk('local')->delete($previousSignature);
+            }
+
+            $certificateData['signature'] = $request->file('signature')
+                ->store('certificate-signatures', 'local');
+        } else {
+            $certificateData['signature'] = session('certificateSignature');
+        }
+
+        // SIMPAN KE DATABASE AGAR MUNCUL DI CMS
+        DB::transaction(function () use ($certificateData, &$participants, $currentUser, $freeToUse, $paidToUse): void {
+            $userId = $currentUser?->id;
+
+            $batch = CertificateBatch::create([
+                'user_id' => $userId,
+                'template' => $certificateData['template'],
+                'organization_name' => $certificateData['organization_name'] ?? null,
+                'event_name' => $certificateData['event_name'] ?? null,
+                'event_date' => $certificateData['event_date'] ?? null,
+                'description' => $certificateData['description'] ?? null,
+                'signer_name' => $certificateData['signer_name'] ?? null,
+                'signer_position' => $certificateData['signer_position'] ?? null,
+                'signature_path' => $certificateData['signature'] ?? null,
+            ]);
+
+            foreach ($participants as $i => $participant) {
+                $cert = Certificate::create([
+                    'certificate_batch_id' => $batch->id,
+                    'user_id' => $userId,
+                    'certificate_number' => 'CERT-' . now()->format('Ymd') . '-' . strtoupper(Str::random(5)),
+                    'verification_code' => strtoupper(Str::random(10)),
+                    'recipient_name' => $participant['name'],
+                    'institution' => $participant['institution'] ?? null,
+                ]);
+
+                $participants[$i]['certificate_id'] = $cert->id;
+                $participants[$i]['certificate_number'] = $cert->certificate_number;
+                $participants[$i]['verification_code'] = $cert->verification_code;
+                $participants[$i]['signer_qr_image'] = $this->signerQrDataUri($cert->verification_code);
+            }
+
+            if ($currentUser) {
+                if (($currentUser->role ?? 'user') === 'admin') {
+                    User::query()
+                        ->whereKey($currentUser->id)
+                        ->increment('free_certificates_used', count($participants));
+                } else {
+                    if ($freeToUse > 0) {
+                        User::query()
+                            ->whereKey($currentUser->id)
+                            ->increment('free_certificates_used', $freeToUse);
+                    }
+                    if ($paidToUse > 0) {
+                        User::query()
+                            ->whereKey($currentUser->id)
+                            ->decrement('paid_quota', $paidToUse);
+                    }
+                }
+            }
+        });
+
+        session([
+            'certificateParticipants' => $participants,
+            'certificateData' => $certificateData,
+            'certificateSignature' => $certificateData['signature'],
+        ]);
+
+        $signatureImage = $this->signatureDataUri($certificateData['signature']);
+        $signerQrImage = $participants[0]['signer_qr_image'] ?? null;
+        $templateBackground = $this->templateBackgroundDataUri($certificateData['template'] ?? null);
+
+        return view('certificates.participants-preview', [
+            'participants' => $participants,
+            'certificateData' => $certificateData,
+            'signatureImage' => $signatureImage,
+            'signerQrImage' => $signerQrImage,
+            'templateBackground' => $templateBackground,
+        ]);
+    }
+
+    public function downloadCertificate(int $index)
+    {
+        $participants = session('certificateParticipants', []);
+        abort_unless(isset($participants[$index]), 404);
+
+        $certificateData = session('certificateData');
+        abort_unless($certificateData, 404);
+
+        if (!empty($participants[$index]['certificate_id'])) {
+            Certificate::query()
+                ->whereKey($participants[$index]['certificate_id'])
+                ->increment('download_count');
+        }
+
+        $signatureImage = $this->signatureDataUri(
+            $certificateData['signature'] ?? null
+        );
+
+        $signerQrImage = $this->signerQrDataUri(
+            $participants[$index]['verification_code'] ?? null
+        );
+
+        $templateBackground = $this->templateBackgroundDataUri(
+            $certificateData['template'] ?? null
+        );
+
+        $filename = Str::slug($participants[$index]['name']) ?: 'peserta';
+
+        return Pdf::loadView('certificates.certificate-pdf', [
+            'participant' => $participants[$index],
+            'certificateData' => $certificateData,
+            'signatureImage' => $signatureImage,
+            'signerQrImage' => $signerQrImage,
+            'templateBackground' => $templateBackground,
+        ])->setPaper('a4', 'landscape')
+            ->download("sertifikat-{$filename}.pdf");
+    }
+}

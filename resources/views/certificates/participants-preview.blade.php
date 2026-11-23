@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sertifikat Siap Diunduh - Certify</title>
+
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 38px 24px 56px;
+            font-family: Arial, sans-serif;
+            background: #f3f5f8;
+            color: #172033;
+        }
+
+        .container { max-width: 1120px; margin: auto; }
+        .page-heading { margin: 0 0 28px; }
+        .eyebrow {
+            margin: 0 0 9px;
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .page-heading h1 { margin: 0; font-size: clamp(26px, 4vw, 36px); letter-spacing: -1px; }
+        .page-heading p { margin: 9px 0 0; color: #64748b; line-height: 1.6; }
+        .certificate-card {
+            margin-bottom: 22px;
+            padding: 22px;
+            border: 1px solid #e4e9f0;
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 8px 26px #15233b0a;
+        }
+        .participant-bar {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin-bottom: 18px;
+        }
+        .participant-number {
+            display: grid;
+            width: 42px;
+            height: 42px;
+            flex: 0 0 42px;
+            place-items: center;
+            border-radius: 12px;
+            background: #eff3f8;
+            color: #34445c;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .participant-info { min-width: 0; flex: 1; }
+        .participant-info h2 {
+            margin: 0;
+            overflow: hidden;
+            font-size: 16px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .participant-info p { margin: 4px 0 0; color: #758196; font-size: 13px; }
+        .certificate {
+            width: 100%;
+            max-width: 920px;
+            aspect-ratio: 1.414 / 1;
+            padding: 2.2%;
+            background: #f5f0e5;
+            margin: 0 auto;
+        }
+        .certificate-inner {
+            width: 100%;
+            height: 100%;
+            padding: 12px;
+            background: #fffdf8;
+            border: 1px solid #b99252;
+        }
+        .certificate-layout {
+            position: relative;
+            display: flex;
+            width: 100%;
+            height: 100%;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 3.5% 7%;
+            border: 1px solid #e2d4b8;
+            text-align: center;
+            color: #243650;
+        }
+        .certificate-layout::before, .certificate-layout::after {
+            position: absolute;
+            width: 24%;
+            height: 1px;
+            background: #d7c49c;
+            content: "";
+        }
+        .certificate-layout::before { top: 10%; left: 38%; }
+        .certificate-layout::after { bottom: 10%; left: 38%; }
+        .certificate-corner {
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            border-color: #b99252;
+            border-style: solid;
+        }
+        .certificate-corner--top-left { top: 10px; left: 10px; border-width: 1px 0 0 1px; }
+        .certificate-corner--top-right { top: 10px; right: 10px; border-width: 1px 1px 0 0; }
+        .certificate-corner--bottom-left { bottom: 10px; left: 10px; border-width: 0 0 1px 1px; }
+        .certificate-corner--bottom-right { right: 10px; bottom: 10px; border-width: 0 1px 1px 0; }
+        .certificate-brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            max-width: 90%;
+            margin-bottom: clamp(6px, 1.5%, 14px);
+            overflow: hidden;
+            color: #64748b;
+            font-size: clamp(8px, 1vw, 12px);
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-overflow: ellipsis;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .certificate-brand-mark {
+            display: grid;
+            width: 21px;
+            height: 21px;
+            flex: 0 0 21px;
+            place-items: center;
+            border: 1px solid #b99252;
+            border-radius: 50%;
+            color: #9a7437;
+            font-family: Georgia, serif;
+            font-size: 12px;
+            letter-spacing: 0;
+        }
+        .certificate-eyebrow {
+            margin: 0;
+            color: #9a7437;
+            font-size: clamp(8px, 1vw, 12px);
+            font-weight: 700;
+            letter-spacing: clamp(1.5px, .4vw, 4px);
+        }
+        .certificate-title {
+            max-width: 90%;
+            margin: 6px 0 8px;
+            color: #1d2d46;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(18px, 3vw, 34px);
+            font-weight: 500;
+            line-height: 1.12;
+        }
+        .certificate-presented { margin: 3px 0; color: #68758a; font-size: clamp(9px, 1.2vw, 14px); }
+        .participant-name {
+            max-width: 94%;
+            margin: 4px 0;
+            color: #1d2d46;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(20px, 3.4vw, 38px);
+            font-weight: 600;
+            line-height: 1.1;
+        }
+        .certificate-divider { display: flex; width: 100%; align-items: center; justify-content: center; margin: 6px 0; }
+        .certificate-divider::before, .certificate-divider::after { width: 38px; height: 1px; background: #d7c49c; content: ""; }
+        .certificate-divider span { width: 6px; height: 6px; margin: 0 8px; transform: rotate(45deg); background: #b99252; }
+        .participant-institution { margin: 1px 0 4px; color: #718096; font-size: clamp(8px, 1vw, 12px); }
+        .event-description {
+            max-width: 78%;
+            margin: 4px 0;
+            color: #59677c;
+            font-size: clamp(8px, 1vw, 12px);
+            line-height: 1.45;
+        }
+        .certificate-footer {
+            display: flex;
+            width: 100%;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+            margin-top: clamp(10px, 2%, 18px);
+        }
+        .certificate-date {
+            display: flex;
+            max-width: 38%;
+            flex-direction: column;
+            align-items: flex-start;
+            text-align: left;
+        }
+        .footer-label, .footer-value { display: block; }
+        .footer-label { color: #8993a2; font-size: 8px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; }
+        .footer-value { margin-top: 4px; color: #46556c; font-size: clamp(9px, 1vw, 12px); font-weight: 600; }
+        .certificate-signature {
+            display: flex;
+            width: 44%;
+            min-width: 210px;
+            flex-direction: column;
+            align-items: center;
+        }
+        .qr-wrapper {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .qr-scan-text {
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: #334155;
+            line-height: 1;
+        }
+        .certificate-qr-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+        }
+        .signer-qr {
+            width: 76px;
+            height: 76px;
+            max-width: 76px;
+            max-height: 76px;
+            object-fit: contain;
+            display: block;
+        }
+        .signature { display: block; width: 250px; max-width: 100%; height: 86px; flex: 0 0 auto; object-fit: contain; }
+        .signature-placeholder { height: 76px; margin-bottom: 8px; }
+        .signature-line { display: block; width: 100%; height: 1px; background: #aeb8c6; }
+        .signer-name { max-width: 100%; margin-top: 5px; overflow: hidden; color: #34445c; font-size: clamp(9px, 1vw, 12px); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+        .signer-position { margin-top: 2px; color: #7a8798; font-size: clamp(8px, .9vw, 11px); }
+
+        .certificate--modern-blue .certificate-inner { border-color: #477eaa; background: #f9fcff; }
+        .certificate--modern-blue .certificate-layout { border-color: #c3d7e8; color: #203c5a; }
+        .certificate--modern-blue .certificate-layout::before, .certificate--modern-blue .certificate-layout::after { background: #c3d7e8; }
+        .certificate--modern-blue .certificate-corner { border-color: #477eaa; }
+        .certificate--modern-blue .certificate-brand-mark { border-color: #477eaa; color: #477eaa; }
+        .certificate--modern-blue .certificate-eyebrow { color: #477eaa; }
+        .certificate--modern-blue .certificate-divider::before, .certificate--modern-blue .certificate-divider::after { background: #c3d7e8; }
+        .certificate--modern-blue .certificate-divider span { background: #477eaa; }
+        .certificate--academic-green .certificate-inner { border-color: #538168; background: #fbfdfb; }
+        .certificate--academic-green .certificate-layout { border-color: #c5d8ca; color: #244b36; }
+        .certificate--academic-green .certificate-layout::before, .certificate--academic-green .certificate-layout::after { background: #c5d8ca; }
+        .certificate--academic-green .certificate-corner { border-color: #538168; }
+        .certificate--academic-green .certificate-brand-mark { border-color: #538168; color: #538168; }
+        .certificate--academic-green .certificate-eyebrow { color: #47775b; }
+        .certificate--academic-green .certificate-divider::before, .certificate--academic-green .certificate-divider::after { background: #c5d8ca; }
+        .certificate--academic-green .certificate-divider span { background: #538168; }
+        .certificate--classic-black .certificate-inner { border-color: #5b6573; background: #fff; }
+        .certificate--classic-black .certificate-layout { border-color: #d4d8de; color: #202a38; }
+        .certificate--classic-black .certificate-layout::before, .certificate--classic-black .certificate-layout::after { background: #d4d8de; }
+        .certificate--classic-black .certificate-corner { border-color: #5b6573; }
+        .certificate--classic-black .certificate-brand-mark { border-color: #5b6573; color: #3f4a59; }
+        .certificate--classic-black .certificate-eyebrow { color: #4a5564; }
+        .certificate--classic-black .certificate-divider::before, .certificate--classic-black .certificate-divider::after { background: #d4d8de; }
+        .certificate--classic-black .certificate-divider span { background: #5b6573; }
+
+        .download-button, .back-button {
+            display: inline-flex;
+            min-height: 42px;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 0 16px;
+            border: 1px solid #d8e0ea;
+            border-radius: 9px;
+            background: white;
+            color: #34445c;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: background .15s, border-color .15s, transform .15s;
+        }
+        .download-button { margin-top: 17px; border-color: #253b5a; background: #253b5a; color: white; }
+        .download-button:hover { transform: translateY(-1px); background: #1b2e49; }
+        .back-button:hover { border-color: #9aa8bb; background: #f8fafc; }
+        .actions { display: flex; justify-content: flex-start; margin-top: 26px; }
+        .download-icon { width: 16px; height: 16px; }
+
+        @media(max-width: 650px) {
+            body { padding: 24px 12px 36px; }
+            .certificate-card { padding: 12px; border-radius: 12px; }
+            .participant-bar { margin-bottom: 12px; }
+            .certificate { padding: 1.5%; }
+            .certificate-inner { padding: 5px; }
+            .certificate-layout { padding: 3% 6%; }
+            .certificate-corner { width: 15px; height: 15px; }
+            .certificate-corner--top-left { top: 5px; left: 5px; }
+            .certificate-corner--top-right { top: 5px; right: 5px; }
+            .certificate-corner--bottom-left { bottom: 5px; left: 5px; }
+            .certificate-corner--bottom-right { right: 5px; bottom: 5px; }
+            .certificate-layout::before { top: 10%; }
+            .certificate-layout::after { bottom: 10%; }
+            .footer-label { font-size: 6px; }
+            .certificate-signature { width: 48%; min-width: 115px; }
+            .signer-qr { width: 56px; height: 56px; max-width: 56px; max-height: 56px; }
+            .signature { width: 180px; height: 58px; }
+            .signature-placeholder { height: 56px; }
+            .participant-number { width: 36px; height: 36px; flex-basis: 36px; }
+        }
+
+        @media print {
+            body { padding: 0; background: white; }
+            .page-heading, .participant-bar, .download-button, .actions { display: none; }
+            .container { max-width: none; }
+            .certificate-card { margin: 0; padding: 0; border: 0; box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+<main class="container">
+    <header class="page-heading">
+        <p class="eyebrow">Proses selesai</p>
+        <h1>Sertifikat siap diunduh</h1>
+        <p>{{ count($participants) }} sertifikat telah dibuat. Periksa desain dan unduh sertifikat masing-masing peserta.</p>
+    </header>
+
+    @foreach ($participants as $index => $participant)
+        <section class="certificate-card">
+            <header class="participant-bar">
+                <span class="participant-number">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</span>
+                <div class="participant-info">
+                    <h2>{{ $participant['name'] }}</h2>
+                    <p>{{ $participant['institution'] ?: 'Sertifikat peserta' }}</p>
+                </div>
+            </header>
+            <div class="certificate certificate--{{ $certificateData['template'] }}">
+                <div class="certificate-inner">
+                    @include('certificates.partials.certificate-content', [
+                        'participant' => $participant,
+                        'certificateData' => $certificateData,
+                        'signatureImage' => $signatureImage,
+                        'signerQrImage' => $signerQrImage ?? ($participant['signer_qr_image'] ?? null),
+                    ])
+                </div>
+            </div>
+            <a class="download-button" href="{{ route('certificates.download', $index) }}">
+                <svg class="download-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 3v11m0 0 4-4m-4 4-4-4M5 17v3h14v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Unduh sertifikat PDF
+            </a>
+        </section>
+    @endforeach
+
+    <div class="actions">
+        <a class="back-button" href="{{ route('certificates.create', $certificateData['template']) }}">
+            ← Kembali dan ubah data
+        </a>
+    </div>
+</main>
+</body>
+</html>
