@@ -502,8 +502,29 @@
         <div class="preview-card">
 
             <h3>Template yang Dipilih</h3>
+            @php
+    $selectedModel = $templateModel
+        ?? \App\Models\Template::where('slug', $template)->orWhere('id', $template)->first();
+    $templateImage = $selectedModel->image_path ?? null;
+@endphp
 
-            <div class="certificate">
+@if(!empty($templateImage))
+    <div style="width: 100%; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden; border: 1px solid #e2e8f0; background: #f8fafc;">
+        <img src="{{ asset('storage/' . ltrim($templateImage, '/')) }}"
+             alt="{{ $selectedModel->name ?? $template }}"
+             style="width: 100%; height: 100%; object-fit: cover; display: block;">
+    </div>
+@else
+    <div class="certificate" style="padding: 28px 16px; border: 4px double #c5a253; text-align: center; color: #1e3a8a; background: #fff;">
+        <small style="letter-spacing: 1px;">CERTIFICATE</small>
+        <h4 style="margin: 6px 0;">OF APPRECIATION</h4>
+        <small>Presented to</small>
+        <div style="font-weight: 700; margin: 8px 0;">Participant Name</div>
+        <small>For participating in the event</small>
+    </div>
+@endif
+
+            {{-- <div class="certificate">
                 <div class="certificate-inner">
 
                     <p>CERTIFICATE</p>
@@ -523,7 +544,7 @@
                     </p>
 
                 </div>
-            </div>
+            </div> --}}
 
             <div class="template-name">
                 {{ ucwords(str_replace('-', ' ', $template)) }}
