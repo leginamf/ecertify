@@ -60,10 +60,10 @@
         }
 
         .hero-greeting {
-        margin: 0 0 8px;
-        font-size: 40px;
-        font-weight: 700;
-        color: #2563eb;
+            margin: 0 0 8px;
+            font-size: 40px;
+            font-weight: 700;
+            color: #2563eb;
         }
 
         .hero {
@@ -403,63 +403,31 @@
 
     <div class="templates">
 
-        @php
-            $templates = [
-                [
-                    'slug' => 'elegant-gold',
-                    'name' => 'Elegant Gold',
-                    'description' => 'Desain elegan dengan sentuhan emas.',
-                    'background' => '#fef3c7',
-                    'border' => '#c5a253'
-                ],
-                [
-                    'slug' => 'modern-blue',
-                    'name' => 'Modern Blue',
-                    'description' => 'Desain modern dan profesional.',
-                    'background' => '#dbeafe',
-                    'border' => '#2563eb'
-                ],
-                [
-                    'slug' => 'academic-green',
-                    'name' => 'Academic Green',
-                    'description' => 'Cocok untuk pendidikan dan pelatihan.',
-                    'background' => '#dcfce7',
-                    'border' => '#15803d'
-                ],
-                [
-                    'slug' => 'classic-black',
-                    'name' => 'Classic Black',
-                    'description' => 'Tampilan sederhana dan formal.',
-                    'background' => '#e5e7eb',
-                    'border' => '#374151'
-                ]
-            ];
-        @endphp
-
-        @foreach($templates as $template)
+        @forelse($templates as $template)
         <div class="template-card">
 
-            <div class="template-preview"
-                 style="background: {{ $template['background'] }}">
-
-                <div class="preview-inner"
-                     style="border-color: {{ $template['border'] }}">
-
-                    <strong>CERTIFICATE</strong>
-                    <small>OF APPRECIATION</small>
-                    <br>
-                    <small>Participant Name</small>
-                </div>
-
+            <div class="template-preview" style="background: #f1f5f9; padding: 0; overflow: hidden;">
+                @if(!empty($template->image_path))
+                    <img src="{{ asset('storage/' . ltrim($template->image_path, '/')) }}"
+                         alt="{{ $template->name }}"
+                         style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                @else
+                    <div class="preview-inner">
+                        <strong>CERTIFICATE</strong>
+                        <small>OF APPRECIATION</small>
+                        <br>
+                        <small>Participant Name</small>
+                    </div>
+                @endif
             </div>
 
-            <h3>{{ $template['name'] }}</h3>
+            <h3>{{ $template->name }}</h3>
 
-            <p>{{ $template['description'] }}</p>
+            <p>{{ $template->description ?? 'Deskripsi template belum tersedia.' }}</p>
 
             @auth
                 <a class="choose"
-                   href="{{ route('certificates.create', $template['slug']) }}">
+                   href="{{ route('certificates.create', $template->slug ?? $template->id) }}">
                     Pilih Template
                 </a>
             @else
@@ -469,7 +437,11 @@
             @endauth
 
         </div>
-        @endforeach
+        @empty
+            <p style="grid-column: 1 / -1; color: #64748b;">
+                Belum ada template aktif. Aktifkan template melalui dashboard admin.
+            </p>
+        @endforelse
 
     </div>
 </section>

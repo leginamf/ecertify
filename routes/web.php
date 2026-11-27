@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Route;
 use App\Models\Certificate;
 use App\Http\Controllers\SubscriptionController;
 
+
 // LANDING PAGE
 Route::get('/', function () {
     $remaining = null;
@@ -17,7 +18,9 @@ Route::get('/', function () {
         $remaining = max(0, 5 - Auth::user()->free_certificates_used);
     }
 
-    return view('home', compact('remaining'));
+    $templates = \App\Models\Template::where('is_active', true)->latest()->get();
+
+    return view('home', compact('remaining', 'templates'));
 })->name('home');
 
 // ROUTE PENGUNJUNG (GUEST)
@@ -42,21 +45,17 @@ Route::middleware('auth')->group(function () {
         ->name('participants.preview');
 
     Route::get('/certificates/create/{template}', function ($template) {
-        $templates = [
-            'elegant-gold',
-            'modern-blue',
-            'academic-green',
-            'classic-black',
-        ];
+    $selectedTemplate = \App\Models\Template::where('slug', $template)
+        ->orWhere('id', $template)
+        ->firstOrFail();
 
-        abort_unless(in_array($template, $templates), 404);
-
-        return view('certificates.create', [
-            'template' => $template,
-            'certificateData' => session('certificateData', []),
-            'participants' => session('certificateParticipants', []),
-        ]);
-    })->name('certificates.create');
+    return view('certificates.create', [
+        'template' => $selectedTemplate->slug ?? $selectedTemplate->id,
+        'templateModel' => $selectedTemplate,
+        'certificateData' => session('certificateData', []),
+        'participants' => session('certificateParticipants', []),
+    ]);
+})->name('certificates.create');
 
     Route::middleware('auth')->group(function () {
         Route::get('/pengaturan', [UserSettingController::class, 'edit'])->name('user.settings.edit');
@@ -104,3 +103,5 @@ Route::middleware(['auth', 'admin'])
         Route::patch('/templates/{template}/toggle', [CmsController::class, 'toggleTemplate'])->name('templates.toggle');
         Route::delete('/templates/{template}', [CmsController::class, 'destroyTemplate'])->name('templates.destroy');
     });
+
+    
