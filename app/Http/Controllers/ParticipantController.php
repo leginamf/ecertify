@@ -124,9 +124,18 @@ class ParticipantController extends Controller
     public function preview(Request $request)
     {
         $hasSavedParticipants = count(session('certificateParticipants', [])) > 0;
+        $inputMode = $request->input(
+            'input_mode',
+            $request->hasFile('excel_file') ? 'excel' : ($request->has('manual_participants') ? 'manual' : 'excel')
+        );
+
         $request->validate([
+            'input_mode' => 'nullable|in:manual,excel',
+            'manual_participants' => 'nullable|array',
+            'manual_participants.*.name' => 'nullable|string|max:255',
+            'manual_participants.*.institution' => 'nullable|string|max:255',
             'excel_file' => [
-                $hasSavedParticipants ? 'nullable' : 'required',
+                $inputMode === 'excel' && !$hasSavedParticipants ? 'required' : 'nullable',
                 'file',
                 'mimes:xlsx,xls',
                 'max:5120',
@@ -155,7 +164,35 @@ class ParticipantController extends Controller
 
         $participants = session('certificateParticipants', []);
 
-        if ($request->hasFile('excel_file')) {
+        if ($inputMode === 'manual') {
+            $manualParticipants = [];
+            foreach ($request->input('manual_participants', []) as $index => $row) {
+                $name = trim((string) ($row['name'] ?? ''));
+                $institution = trim((string) ($row['institution'] ?? ''));
+
+                if ($name === '' && $institution !== '') {
+                    $rowNumber = (int) $index + 1;
+                    return back()->withInput()->withErrors([
+                        'manual_participants' => "Nama Peserta {$rowNumber} wajib diisi.",
+                    ]);
+                }
+
+                if ($name !== '') {
+                    $manualParticipants[] = [
+                        'name' => $name,
+                        'institution' => $institution,
+                    ];
+                }
+            }
+
+            if (count($manualParticipants) === 0) {
+                return back()->withInput()->withErrors([
+                    'manual_participants' => 'Masukkan minimal 1 data peserta pada form Input Manual.',
+                ]);
+            }
+
+            $participants = $manualParticipants;
+        } elseif ($request->hasFile('excel_file')) {
             $file = $request->file('excel_file');
             $spreadsheet = IOFactory::load($file->getRealPath());
             $rows = $spreadsheet->getActiveSheet()->toArray();
@@ -238,6 +275,10 @@ class ParticipantController extends Controller
             'quantity',
             'template',
         ]);
+        $certificateData['input_mode'] = $inputMode;
+        if (empty($certificateData['quantity'])) {
+            $certificateData['quantity'] = count($participants);
+        }
 
         if ($request->hasFile('signature')) {
             $previousSignature = session('certificateSignature');

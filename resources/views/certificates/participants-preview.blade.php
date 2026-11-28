@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Sertifikat Siap Diunduh - Certify</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
         *, *::before, *::after { box-sizing: border-box; }
@@ -11,30 +14,30 @@
         body {
             margin: 0;
             padding: 38px 24px 56px;
-            font-family: Arial, sans-serif;
-            background: #f3f5f8;
-            color: #172033;
+            font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+            background: #FAF7F2;
+            color: #2B1D14;
         }
 
         .container { max-width: 1120px; margin: auto; }
         .page-heading { margin: 0 0 28px; }
         .eyebrow {
             margin: 0 0 9px;
-            color: #64748b;
+            color: #7C4D2B;
             font-size: 11px;
             font-weight: 700;
             letter-spacing: 2px;
             text-transform: uppercase;
         }
-        .page-heading h1 { margin: 0; font-size: clamp(26px, 4vw, 36px); letter-spacing: -1px; }
-        .page-heading p { margin: 9px 0 0; color: #64748b; line-height: 1.6; }
+        .page-heading h1 { margin: 0; font-size: clamp(26px, 4vw, 36px); letter-spacing: -1px; color: #241710; }
+        .page-heading p { margin: 9px 0 0; color: #6F5B4D; line-height: 1.6; }
         .certificate-card {
             margin-bottom: 22px;
             padding: 22px;
-            border: 1px solid #e4e9f0;
+            border: 1px solid #E6DCD0;
             border-radius: 16px;
-            background: #fff;
-            box-shadow: 0 8px 26px #15233b0a;
+            background: #FFFFFF;
+            box-shadow: 0 8px 26px rgba(62, 39, 25, 0.05);
         }
         .participant-bar {
             display: flex;
@@ -49,8 +52,8 @@
             flex: 0 0 42px;
             place-items: center;
             border-radius: 12px;
-            background: #eff3f8;
-            color: #34445c;
+            background: #EFE5D8;
+            color: #633B1F;
             font-size: 13px;
             font-weight: 700;
         }
@@ -59,10 +62,11 @@
             margin: 0;
             overflow: hidden;
             font-size: 16px;
+            color: #2B1D14;
             text-overflow: ellipsis;
             white-space: nowrap;
         }
-        .participant-info p { margin: 4px 0 0; color: #758196; font-size: 13px; }
+        .participant-info p { margin: 4px 0 0; color: #6F5B4D; font-size: 13px; }
         .certificate {
             width: 100%;
             max-width: 920px;
@@ -483,19 +487,25 @@
             align-items: center;
             justify-content: center;
             gap: 9px;
-            padding: 0 16px;
-            border: 1px solid #d8e0ea;
+            padding: 0 18px;
+            border: 1px solid #D6C7B7;
             border-radius: 9px;
-            background: white;
-            color: #34445c;
+            background: #FFFFFF;
+            color: #4B2B15;
             font-size: 13px;
             font-weight: 700;
             text-decoration: none;
             transition: background .15s, border-color .15s, transform .15s;
         }
-        .download-button { margin-top: 17px; border-color: #253b5a; background: #253b5a; color: white; }
-        .download-button:hover { transform: translateY(-1px); background: #1b2e49; }
-        .back-button:hover { border-color: #9aa8bb; background: #f8fafc; }
+        .download-button {
+            margin-top: 17px;
+            border-color: #7C4D2B;
+            background: #7C4D2B;
+            color: #FFFFFF;
+            box-shadow: 0 4px 12px rgba(124, 77, 43, 0.20);
+        }
+        .download-button:hover { transform: translateY(-1px); background: #633B1F; border-color: #633B1F; }
+        .back-button:hover { border-color: #7C4D2B; background: #F6F0E8; }
         .actions { display: flex; justify-content: flex-start; margin-top: 26px; }
         .download-icon { width: 16px; height: 16px; }
 

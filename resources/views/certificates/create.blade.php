@@ -1,49 +1,56 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Buat Sertifikat - Certify</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: Arial, sans-serif;
+            font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
         }
 
         body {
-            background: #f8fafc;
-            color: #172554;
+            background: #FAF7F2;
+            color: #2B1D14;
+            -webkit-font-smoothing: antialiased;
         }
 
         /* NAVBAR */
         nav {
-            background: white;
+            background: #FFFFFF;
             padding: 20px 8%;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid #e2e8f0;
+            border-bottom: 1px solid #E6DCD0;
+            box-shadow: 0 2px 14px rgba(62, 39, 25, 0.04);
         }
 
         .logo {
             font-size: 27px;
-            font-weight: bold;
-            color: #2563eb;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #7C4D2B;
             text-decoration: none;
         }
 
         .back {
             text-decoration: none;
-            color: #64748b;
+            color: #6F5B4D;
             font-size: 14px;
+            font-weight: 600;
+            transition: color 0.15s ease;
         }
 
         .back:hover {
-            color: #2563eb;
+            color: #7C4D2B;
         }
 
         /* MAIN */
@@ -60,10 +67,12 @@
         .page-heading h1 {
             font-size: 30px;
             margin-bottom: 10px;
+            color: #241710;
+            letter-spacing: -0.015em;
         }
 
         .page-heading p {
-            color: #64748b;
+            color: #6F5B4D;
             line-height: 1.6;
         }
 
@@ -76,19 +85,21 @@
 
         /* FORM */
         .form-card {
-            background: white;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
+            background: #FFFFFF;
+            border: 1px solid #E6DCD0;
+            border-radius: 14px;
             padding: 30px;
+            box-shadow: 0 4px 18px rgba(62, 39, 25, 0.04);
         }
 
         .form-card h2 {
             font-size: 19px;
             margin-bottom: 8px;
+            color: #2B1D14;
         }
 
         .description {
-            color: #64748b;
+            color: #6F5B4D;
             font-size: 13px;
             margin-bottom: 25px;
         }
@@ -99,26 +110,27 @@
 
         label {
             display: block;
-            font-size: 14px;
-            font-weight: bold;
-            margin-bottom: 9px;
-            color: #334155;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #4A372B;
         }
 
         input, textarea, select {
             width: 100%;
-            padding: 13px;
-            border: 1px solid #cbd5e1;
-            border-radius: 7px;
+            padding: 12px 13px;
+            border: 1px solid #D6C7B7;
+            border-radius: 8px;
             font-size: 14px;
-            background: white;
-            color: #334155;
+            background: #FFFFFF;
+            color: #2B1D14;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
 
         input:focus, textarea:focus, select:focus {
             outline: none;
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px #dbeafe;
+            border-color: #7C4D2B;
+            box-shadow: 0 0 0 3px #EFE5D8;
         }
 
         textarea {
@@ -128,14 +140,14 @@
 
         .hint {
             display: block;
-            color: #94a3b8;
+            color: #968172;
             font-size: 12px;
             margin-top: 7px;
         }
 
         .divider {
             border: none;
-            border-top: 1px solid #e2e8f0;
+            border-top: 1px solid #EAE1D6;
             margin: 28px 0;
         }
 
@@ -146,8 +158,8 @@
 }
 
 .upload-box {
-    border: 2px dashed #cbd5e1;
-    background: #f8fafc;
+    border: 2px dashed #D6C7B7;
+    background: #FAF7F2;
     border-radius: 12px;
     padding: 25px;
     text-align: center;
@@ -155,8 +167,8 @@
 }
 
 .upload-box:hover {
-    border-color: #2563eb;
-    background: #eff6ff;
+    border-color: #7C4D2B;
+    background: #F3EAE0;
 }
 
 .upload-box input[type="file"] {
@@ -165,15 +177,18 @@
 
 .upload-label {
     display: inline-block;
-    padding: 12px 20px;
-    background: #2563eb;
-    color: white;
+    padding: 11px 20px;
+    background: #7C4D2B;
+    color: #FFFFFF;
     border-radius: 8px;
+    font-weight: 600;
     cursor: pointer;
+    box-shadow: 0 4px 10px rgba(124, 77, 43, 0.18);
+    transition: background-color 0.15s ease;
 }
 
 .upload-label:hover {
-    background: #1d4ed8;
+    background: #633B1F;
 }
 
 .template-link {
@@ -181,7 +196,7 @@
     align-items: center;
     gap: 8px;
     margin-top: 15px;
-    color: #2563eb;
+    color: #7C4D2B;
     text-decoration: none;
     font-size: 14px;
     font-weight: 600;
@@ -194,22 +209,24 @@
 
         /* TEMPLATE PREVIEW */
         .preview-card {
-            background: white;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
+            background: #FFFFFF;
+            border: 1px solid #E6DCD0;
+            border-radius: 14px;
             padding: 25px;
             position: sticky;
             top: 25px;
+            box-shadow: 0 4px 18px rgba(62, 39, 25, 0.04);
         }
 
         .preview-card h3 {
             margin-bottom: 18px;
             font-size: 17px;
+            color: #2B1D14;
         }
 
         .certificate {
             aspect-ratio: 1.414 / 1;
-            background: #fffbeb;
+            background: #F6F0E8;
             padding: 15px;
             display: flex;
             align-items: center;
@@ -219,15 +236,15 @@
         .certificate-inner {
             width: 100%;
             height: 100%;
-            background: white;
-            border: 5px double #c5a253;
+            background: #FFFFFF;
+            border: 5px double #B88B4A;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             text-align: center;
             padding: 10px;
-            color: #1e3a8a;
+            color: #3E271B;
         }
 
         .certificate-inner h2 {
@@ -237,18 +254,19 @@
 
         .certificate-inner p {
             font-size: 9px;
-            color: #64748b;
+            color: #6F5B4D;
             margin-bottom: 7px;
         }
 
         .template-name {
             font-size: 14px;
-            font-weight: bold;
+            font-weight: 700;
+            color: #2B1D14;
             margin-top: 18px;
         }
 
         .template-description {
-            color: #64748b;
+            color: #6F5B4D;
             font-size: 12px;
             margin-top: 7px;
         }
@@ -262,37 +280,147 @@
 
         .btn {
             padding: 13px 20px;
-            border-radius: 7px;
+            border-radius: 8px;
             text-decoration: none;
             text-align: center;
             font-size: 14px;
+            font-weight: 600;
             cursor: pointer;
             border: none;
+            transition: background-color 0.15s ease, transform 0.15s ease;
         }
 
         .btn-primary {
-            background: #2563eb;
-            color: white;
+            background: #7C4D2B;
+            color: #FFFFFF;
             flex: 1;
+            box-shadow: 0 4px 12px rgba(124, 77, 43, 0.20);
         }
 
         .btn-primary:hover {
-            background: #1d4ed8;
+            background: #633B1F;
+            transform: translateY(-1px);
         }
 
         .btn-secondary {
-            background: #f1f5f9;
-            color: #475569;
+            background: #EFE5D8;
+            color: #5C483B;
+        }
+
+        .btn-secondary:hover {
+            background: #E3D2BE;
         }
 
         .info-box {
             margin-top: 20px;
             padding: 15px;
-            background: #eff6ff;
-            border-radius: 8px;
-            color: #1d4ed8;
+            background: #F3EAE0;
+            border: 1px solid #DFCEBA;
+            border-radius: 10px;
+            color: #4B2B15;
             font-size: 13px;
             line-height: 1.6;
+        }
+
+        /* MODE SWITCHER & MANUAL PARTICIPANTS */
+        .mode-switcher {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            padding: 4px;
+            background: #EFE5D8;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .mode-tab {
+            padding: 10px 14px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: #633B1F;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .mode-tab.is-active {
+            background: #7C4D2B;
+            color: #FFFFFF;
+            box-shadow: 0 2px 8px rgba(124, 77, 43, 0.22);
+        }
+
+        .manual-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .participant-item {
+            background: #FAF7F2;
+            border: 1px solid #E6DCD0;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 2px 10px rgba(62, 39, 25, 0.03);
+        }
+
+        .participant-item-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .participant-item-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #2B1D14;
+        }
+
+        .participant-remove-btn {
+            border: none;
+            background: #FEE2E2;
+            color: #B91C1C;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .participant-remove-btn:hover {
+            background: #FECACA;
+        }
+
+        .participant-fields {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .add-participant-btn {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px dashed #8B5A36;
+            border-radius: 10px;
+            background: #FAF7F2;
+            color: #7C4D2B;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .add-participant-btn:hover {
+            background: #F3EAE0;
+            border-color: #633B1F;
+        }
+
+        .is-hidden {
+            display: none !important;
         }
 
         @media(max-width: 800px) {
@@ -430,16 +558,86 @@
                     Tentukan jumlah sertifikat yang ingin dibuat.
                 </p>
 
-                <div class="form-group">
-                    <label>Jumlah Sertifikat</label>
-                    <input type="number"
-                           name="quantity"
-                           min="1"
-                           value="{{ old('quantity', $certificateData['quantity'] ?? '') }}"
-                           placeholder="Contoh: 20">
+                @php
+                    $activeInputMode = old('input_mode', $certificateData['input_mode'] ?? 'manual');
+                    $initialManualParticipants = old('manual_participants');
+                    if (!is_array($initialManualParticipants) || count($initialManualParticipants) === 0) {
+                        $initialManualParticipants = count($participants)
+                            ? array_map(fn ($item) => [
+                                'name' => $item['name'] ?? '',
+                                'institution' => $item['institution'] ?? '',
+                            ], $participants)
+                            : [
+                                ['name' => '', 'institution' => ''],
+                            ];
+                    }
+                    $initialQuantity = old('quantity', $certificateData['quantity'] ?? count($initialManualParticipants));
+                @endphp
+
+                <input type="hidden" name="input_mode" id="input_mode" value="{{ $activeInputMode }}">
+
+                <div class="mode-switcher" role="tablist" aria-label="Metode Input Peserta">
+                    <button type="button"
+                            class="mode-tab {{ $activeInputMode === 'manual' ? 'is-active' : '' }}"
+                            data-mode="manual"
+                            role="tab"
+                            aria-selected="{{ $activeInputMode === 'manual' ? 'true' : 'false' }}">
+                        Input Manual
+                    </button>
+                    <button type="button"
+                            class="mode-tab {{ $activeInputMode === 'excel' ? 'is-active' : '' }}"
+                            data-mode="excel"
+                            role="tab"
+                            aria-selected="{{ $activeInputMode === 'excel' ? 'true' : 'false' }}">
+                        Upload Excel
+                    </button>
                 </div>
 
-<div class="upload-section">
+                <div class="form-group">
+                    <label for="quantity_input">Jumlah Sertifikat</label>
+                    <input type="number"
+                           id="quantity_input"
+                           name="quantity"
+                           min="1"
+                           value="{{ $initialQuantity }}"
+                           placeholder="Contoh: 2">
+                </div>
+
+                <div id="manual-panel" class="{{ $activeInputMode === 'manual' ? '' : 'is-hidden' }}">
+                    <div id="manual-participants-list" class="manual-list">
+                        @foreach ($initialManualParticipants as $idx => $manualRow)
+                            <div class="participant-item" data-participant-item>
+                                <div class="participant-item-header">
+                                    <span class="participant-item-title">Peserta {{ $idx + 1 }}</span>
+                                    <button type="button"
+                                            class="participant-remove-btn {{ count($initialManualParticipants) <= 1 ? 'is-hidden' : '' }}"
+                                            data-remove-participant>
+                                        Hapus
+                                    </button>
+                                </div>
+                                <div class="participant-fields">
+                                    <input type="text"
+                                           name="manual_participants[{{ $idx }}][name]"
+                                           value="{{ $manualRow['name'] ?? '' }}"
+                                           placeholder="Nama Peserta"
+                                           data-field="name"
+                                           {{ $activeInputMode === 'manual' ? 'required' : '' }}>
+                                    <input type="text"
+                                           name="manual_participants[{{ $idx }}][institution]"
+                                           value="{{ $manualRow['institution'] ?? '' }}"
+                                           placeholder="Asal Instansi"
+                                           data-field="institution">
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    <button type="button" id="add-participant-btn" class="add-participant-btn">
+                        + Tambah Peserta
+                    </button>
+                </div>
+
+<div id="excel-panel" class="upload-section {{ $activeInputMode === 'excel' ? '' : 'is-hidden' }}">
 
     <label>Upload Data Peserta (Excel)</label>
 
@@ -447,12 +645,12 @@
 
             <p>Unggah daftar peserta Anda</p>
 
-            <p style="font-size:13px;color:#64748b;margin:10px 0 18px;">
+            <p style="font-size:13px;color:#6F5B4D;margin:10px 0 18px;">
                 Format Excel .xlsx atau .xls
             </p>
 
             @if (count($participants))
-                <p style="font-size:13px;color:#166534;margin-bottom:15px;">
+                <p style="font-size:13px;color:#065F46;margin-bottom:15px;">
                     {{ count($participants) }} data peserta tersimpan. Pilih file baru hanya jika ingin menggantinya.
                 </p>
             @endif
@@ -465,10 +663,10 @@
                    id="excel_file"
                    name="excel_file"
                    accept=".xlsx,.xls"
-                   @if (!count($participants)) required @endif>
+                   @if ($activeInputMode === 'excel' && !count($participants)) required @endif>
 
             <p id="file-name"
-               style="margin-top:12px;font-size:13px;color:#64748b;">
+               style="margin-top:12px;font-size:13px;color:#6F5B4D;">
                Belum ada file dipilih
             </p>
 
@@ -490,7 +688,7 @@
 
                     <button type="submit" class="btn btn-primary"
                             name="action" value="continue">
-                        Lanjutkan
+                        Simpan dan Preview
                     </button>
                 </div>
 
@@ -509,14 +707,14 @@
 @endphp
 
 @if(!empty($templateImage))
-    <div style="width: 100%; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden; border: 1px solid #e2e8f0; background: #f8fafc;">
+    <div style="width: 100%; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; border: 1px solid #E6DCD0; background: #FAF7F2;">
         <img src="{{ asset('storage/' . ltrim($templateImage, '/')) }}"
              alt="{{ $selectedModel->name ?? $template }}"
              style="width: 100%; height: 100%; object-fit: cover; display: block;">
     </div>
 @else
-    <div class="certificate" style="padding: 28px 16px; border: 4px double #c5a253; text-align: center; color: #1e3a8a; background: #fff;">
-        <small style="letter-spacing: 1px;">CERTIFICATE</small>
+    <div class="certificate" style="padding: 28px 16px; border: 4px double #B88B4A; text-align: center; color: #3E271B; background: #fff;">
+        <small style="letter-spacing: 1px; color: #7C4D2B;">CERTIFICATE</small>
         <h4 style="margin: 6px 0;">OF APPRECIATION</h4>
         <small>Presented to</small>
         <div style="font-weight: 700; margin: 8px 0;">Participant Name</div>
@@ -568,10 +766,121 @@
 
 <script>
     const excelFile = document.getElementById('excel_file');
+    const hasSavedParticipants = {{ count($participants) > 0 ? 'true' : 'false' }};
+    const inputModeField = document.getElementById('input_mode');
+    const manualPanel = document.getElementById('manual-panel');
+    const excelPanel = document.getElementById('excel-panel');
+    const modeTabs = document.querySelectorAll('.mode-tab');
+    const manualList = document.getElementById('manual-participants-list');
+    const addParticipantBtn = document.getElementById('add-participant-btn');
+    const quantityInput = document.getElementById('quantity_input');
+
     excelFile.addEventListener('change', function () {
         document.getElementById('file-name').textContent =
             this.files.length ? this.files[0].name : 'Belum ada file dipilih';
     });
+
+    function createParticipantCard(index) {
+        const card = document.createElement('div');
+        card.className = 'participant-item';
+        card.setAttribute('data-participant-item', '');
+        card.innerHTML = `
+            <div class="participant-item-header">
+                <span class="participant-item-title">Peserta ${index + 1}</span>
+                <button type="button" class="participant-remove-btn" data-remove-participant>Hapus</button>
+            </div>
+            <div class="participant-fields">
+                <input type="text" name="manual_participants[${index}][name]" placeholder="Nama Peserta" data-field="name">
+                <input type="text" name="manual_participants[${index}][institution]" placeholder="Asal Instansi" data-field="institution">
+            </div>
+        `;
+        return card;
+    }
+
+    function syncParticipantCards() {
+        const cards = manualList.querySelectorAll('[data-participant-item]');
+        const isManual = inputModeField.value === 'manual';
+
+        cards.forEach((card, index) => {
+            const title = card.querySelector('.participant-item-title');
+            const nameInput = card.querySelector('[data-field="name"]');
+            const instInput = card.querySelector('[data-field="institution"]');
+            const removeBtn = card.querySelector('[data-remove-participant]');
+
+            if (title) title.textContent = `Peserta ${index + 1}`;
+            if (nameInput) {
+                nameInput.name = `manual_participants[${index}][name]`;
+                nameInput.required = isManual;
+            }
+            if (instInput) {
+                instInput.name = `manual_participants[${index}][institution]`;
+            }
+            if (removeBtn) {
+                removeBtn.classList.toggle('is-hidden', cards.length <= 1);
+            }
+        });
+    }
+
+    function setInputMode(mode) {
+        inputModeField.value = mode;
+
+        modeTabs.forEach((tab) => {
+            const active = tab.dataset.mode === mode;
+            tab.classList.toggle('is-active', active);
+            tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+
+        const isManual = mode === 'manual';
+        manualPanel.classList.toggle('is-hidden', !isManual);
+        excelPanel.classList.toggle('is-hidden', isManual);
+
+        excelFile.required = !isManual && !hasSavedParticipants;
+        syncParticipantCards();
+    }
+
+    modeTabs.forEach((tab) => {
+        tab.addEventListener('click', () => setInputMode(tab.dataset.mode));
+    });
+
+    addParticipantBtn.addEventListener('click', () => {
+        const currentCount = manualList.querySelectorAll('[data-participant-item]').length;
+        manualList.appendChild(createParticipantCard(currentCount));
+        quantityInput.value = currentCount + 1;
+        syncParticipantCards();
+    });
+
+    manualList.addEventListener('click', (event) => {
+        const removeBtn = event.target.closest('[data-remove-participant]');
+        if (!removeBtn) return;
+
+        const cards = manualList.querySelectorAll('[data-participant-item]');
+        if (cards.length <= 1) return;
+
+        removeBtn.closest('[data-participant-item]').remove();
+        quantityInput.value = manualList.querySelectorAll('[data-participant-item]').length;
+        syncParticipantCards();
+    });
+
+    quantityInput.addEventListener('input', () => {
+        if (inputModeField.value !== 'manual') return;
+
+        let targetCount = parseInt(quantityInput.value, 10);
+        if (isNaN(targetCount) || targetCount < 1) return;
+        if (targetCount > 100) targetCount = 100;
+
+        let currentCards = manualList.querySelectorAll('[data-participant-item]');
+        while (currentCards.length < targetCount) {
+            manualList.appendChild(createParticipantCard(currentCards.length));
+            currentCards = manualList.querySelectorAll('[data-participant-item]');
+        }
+        while (currentCards.length > targetCount) {
+            currentCards[currentCards.length - 1].remove();
+            currentCards = manualList.querySelectorAll('[data-participant-item]');
+        }
+        syncParticipantCards();
+    });
+
+    setInputMode(inputModeField.value || 'manual');
 </script>
 
 </body>

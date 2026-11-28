@@ -4,14 +4,32 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'CMS E-Certify')</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
+    :root {
+        --bg-page: #FAF7F2;
+        --bg-surface: #FFFFFF;
+        --bg-soft: #F6F0E8;
+        --bg-accent-soft: #EFE5D8;
+        --border-subtle: #E6DCD0;
+        --border-input: #D6C7B7;
+        --text-primary: #2B1D14;
+        --text-secondary: #6F5B4D;
+        --text-muted: #968172;
+        --brand: #7C4D2B;
+        --brand-hover: #633B1F;
+        --brand-dark: #4B2B15;
+    }
+
     *, *::before, *::after { box-sizing: border-box; }
     body {
         margin: 0;
-        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        background-color: #f1f5f9;
-        color: #1e293b;
+        font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background-color: var(--bg-page);
+        color: var(--text-primary);
         line-height: 1.5;
     }
     a { color: inherit; text-decoration: none; }
@@ -34,41 +52,26 @@
     .gap-4 { gap: 1rem; }
     .gap-6 { gap: 1.5rem; }
 
-    aside {
+    .admin-sidebar {
         width: 100%;
-        background-color: #0f172a;
-        color: #ffffff;
+        background-color: var(--bg-surface);
+        color: var(--text-primary);
+        border-bottom: 1px solid var(--border-subtle);
+        box-shadow: 0 4px 20px rgba(62, 39, 25, 0.04);
     }
     @media (min-width: 768px) {
         .md\:flex-row { flex-direction: row; }
         .md\:w-64 { width: 16rem; }
-        aside { width: 16rem; flex-shrink: 0; }
+        .admin-sidebar {
+            width: 16rem;
+            flex-shrink: 0;
+            border-bottom: 0;
+            border-right: 1px solid var(--border-subtle);
+        }
     }
 
-    .bg-slate-900 { background-color: #0f172a; }
-    .bg-slate-800 { background-color: #1e293b; }
-    .bg-slate-100 { background-color: #f1f5f9; }
-    .bg-slate-50 { background-color: #f8fafc; }
-    .bg-white { background-color: #ffffff; }
-    .text-white { color: #ffffff; }
-    .text-slate-800 { color: #1e293b; }
-    .text-slate-700 { color: #334155; }
-    .text-slate-600 { color: #475569; }
-    .text-slate-500 { color: #64748b; }
-    .text-slate-400 { color: #94a3b8; }
-    .text-amber-400 { color: #fbbf24; }
-    .text-blue-600 { color: #2563eb; }
-    .text-emerald-700, .text-green-700 { color: #15803d; }
-    .text-red-700 { color: #b91c1c; }
-
-    .bg-blue-600 { background-color: #2563eb; color: #ffffff; }
-    .bg-blue-600:hover { background-color: #1d4ed8; }
-    .bg-emerald-600, .bg-green-600 { background-color: #059669; color: #ffffff; }
-    .bg-red-600 { background-color: #dc2626; color: #ffffff; }
-    .bg-emerald-100, .bg-green-100 { background-color: #dcfce7; }
-    .bg-red-100 { background-color: #fee2e2; }
-    .bg-amber-100 { background-color: #fef3c7; }
-    .bg-blue-100 { background-color: #dbeafe; }
+    .bg-white { background-color: #FFFFFF; }
+    .text-white { color: #FFFFFF; }
 
     /* Spacing, Border & Radius */
     .p-2 { padding: 0.5rem; }
@@ -95,26 +98,26 @@
     .mb-3 { margin-bottom: 0.75rem; }
     .mb-4 { margin-bottom: 1rem; }
     .mb-6 { margin-bottom: 1.5rem; }
+    .mb-8 { margin-bottom: 2rem; }
 
     .space-y-1 > * + * { margin-top: 0.25rem; }
     .space-y-2 > * + * { margin-top: 0.5rem; }
     .space-y-4 > * + * { margin-top: 1rem; }
     .space-y-6 > * + * { margin-top: 1.5rem; }
 
-    .border { border: 1px solid #e2e8f0; }
-    .border-t { border-top: 1px solid #e2e8f0; }
-    .border-b { border-bottom: 1px solid #e2e8f0; }
-    .border-slate-800 { border-color: #1e293b; }
-    .border-slate-200 { border-color: #e2e8f0; }
+    .border { border: 1px solid var(--border-subtle); }
+    .border-t { border-top: 1px solid var(--border-subtle); }
+    .border-b { border-bottom: 1px solid var(--border-subtle); }
 
     .rounded { border-radius: 0.25rem; }
     .rounded-md { border-radius: 0.375rem; }
     .rounded-lg { border-radius: 0.5rem; }
     .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
     .rounded-full { border-radius: 9999px; }
 
-    .shadow-sm { box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.05); }
-    .shadow { box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.1); }
+    .shadow-sm { box-shadow: 0 2px 10px rgba(62, 39, 25, 0.04); }
+    .shadow { box-shadow: 0 6px 20px rgba(62, 39, 25, 0.06); }
 
     /* Typography */
     .text-xs { font-size: 0.75rem; line-height: 1rem; }
@@ -139,6 +142,7 @@
     .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
     @media (min-width: 640px) {
         .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
     @media (min-width: 1024px) {
         .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -147,94 +151,155 @@
 
     .overflow-x-auto { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; }
-    th, td { padding: 0.65rem 0.85rem; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th, td { padding: 0.75rem 1rem; border-bottom: 1px solid #EFE7DD; text-align: left; }
     th {
-        background-color: #f8fafc;
-        color: #475569;
-        font-size: 0.75rem;
+        background-color: #F7F1E9;
+        color: var(--text-secondary);
+        font-size: 0.72rem;
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.05em;
     }
-    tbody tr:hover { background-color: #f8fafc; }
+    tbody tr { transition: background-color 0.15s ease; }
+    tbody tr:hover { background-color: #FCF9F4; }
 
     /* Form & Tombol */
     input[type="text"], input[type="email"], input[type="password"],
     input[type="number"], input[type="date"], input[type="file"],
     select, textarea {
         width: 100%;
-        padding: 0.5rem 0.75rem;
-        border: 1px solid #cbd5e1;
+        padding: 0.55rem 0.85rem;
+        border: 1px solid var(--border-input);
         border-radius: 0.5rem;
-        background-color: #ffffff;
-        color: #0f172a;
+        background-color: #FFFFFF;
+        color: var(--text-primary);
         font-size: 0.875rem;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus,
+    input[type="number"]:focus, input[type="date"]:focus, select:focus, textarea:focus {
+        outline: none;
+        border-color: var(--brand);
+        box-shadow: 0 0 0 3px var(--bg-accent-soft);
     }
     button, .btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        padding: 0.5rem 0.9rem;
+        padding: 0.5rem 0.95rem;
         border-radius: 0.5rem;
         border: 1px solid transparent;
         font-size: 0.875rem;
         font-weight: 500;
         cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
     }
-    aside nav a {
+
+    /* Sidebar Navigation */
+    .admin-nav-link {
         display: block;
-        padding: 0.6rem 0.85rem;
-        border-radius: 0.5rem;
-        color: #cbd5e1;
+        padding: 0.65rem 0.9rem;
+        border-radius: 0.6rem;
+        color: #5C483B;
         font-size: 0.875rem;
+        font-weight: 500;
+        transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
     }
-    aside nav a:hover {
-        background-color: #1e293b;
-        color: #ffffff;
+    .admin-nav-link:hover {
+        background-color: var(--bg-soft);
+        color: var(--brand-dark);
+        transform: translateX(2px);
+    }
+    .admin-nav-link--active {
+        background-color: var(--brand);
+        color: #FFFFFF !important;
+        font-weight: 600;
+        box-shadow: 0 4px 12px rgba(124, 77, 43, 0.22);
+    }
+    .admin-nav-link--active:hover {
+        background-color: var(--brand-hover);
+        color: #FFFFFF !important;
+        transform: none;
+    }
+
+    /* White-Brown Component Helpers */
+    .wb-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: 0.9rem;
+        box-shadow: 0 4px 18px rgba(62, 39, 25, 0.04);
+    }
+    .wb-btn-primary {
+        background-color: var(--brand);
+        color: #FFFFFF;
+        font-weight: 600;
+        box-shadow: 0 3px 10px rgba(124, 77, 43, 0.18);
+    }
+    .wb-btn-primary:hover {
+        background-color: var(--brand-hover);
+    }
+    .wb-pill {
+        background-color: var(--bg-accent-soft);
+        color: var(--brand-hover);
+    }
+    .wb-action-soft {
+        background-color: var(--bg-accent-soft);
+        color: var(--brand-hover);
+    }
+    .wb-action-soft:hover {
+        background-color: #E3D2BE;
+    }
+    .wb-link {
+        color: var(--brand);
+        font-weight: 600;
+    }
+    .wb-link:hover {
+        color: var(--brand-dark);
+        text-decoration: underline;
     }
 </style>
 </head>
-<body class="bg-slate-100 text-slate-800 antialiased">
+<body class="bg-[#FAF7F2] text-[#2B1D14] antialiased">
     <div class="min-h-screen flex flex-col md:flex-row">
         <!-- Sidebar -->
-        <aside class="w-full md:w-64 bg-slate-900 text-white flex-shrink-0 flex flex-col justify-between">
+        <aside class="admin-sidebar w-full md:w-64 flex-shrink-0 flex flex-col justify-between">
             <div>
-                <div class="px-6 py-5 border-b border-slate-800">
-                    <div class="text-lg font-bold tracking-wide text-amber-400">E-CERTIFY</div>
-                    <p class="text-xs text-slate-400 mt-0.5">Panel Administrasi</p>
+                <div class="px-6 py-5 border-b border-[#E6DCD0] bg-[#FDFBF8]">
+                    <div class="text-lg font-bold tracking-wide text-[#7C4D2B]">E-CERTIFY</div>
+                    <p class="text-xs text-[#8A7465] mt-0.5 font-medium">Panel Administrasi</p>
                 </div>
 
                 <nav class="px-4 py-5 space-y-1 text-sm">
                     <a href="{{ route('admin.dashboard') }}"
-                       class="block px-3.5 py-2.5 rounded-lg transition {{ request()->routeIs('admin.dashboard') ? 'bg-amber-500 text-slate-950 font-semibold' : 'text-slate-300 hover:bg-slate-800' }}">
+                       class="admin-nav-link {{ request()->routeIs('admin.dashboard') ? 'admin-nav-link--active' : '' }}">
                         Dashboard
                     </a>
                     <a href="{{ route('admin.batches.index') }}"
-                       class="block px-3.5 py-2.5 rounded-lg transition {{ request()->routeIs('admin.batches.*') ? 'bg-amber-500 text-slate-950 font-semibold' : 'text-slate-300 hover:bg-slate-800' }}">
+                       class="admin-nav-link {{ request()->routeIs('admin.batches.*') ? 'admin-nav-link--active' : '' }}">
                         Data Kegiatan (Batch)
                     </a>
                     <a href="{{ route('admin.certificates.index') }}"
-                       class="block px-3.5 py-2.5 rounded-lg transition {{ request()->routeIs('admin.certificates.*') ? 'bg-amber-500 text-slate-950 font-semibold' : 'text-slate-300 hover:bg-slate-800' }}">
+                       class="admin-nav-link {{ request()->routeIs('admin.certificates.*') ? 'admin-nav-link--active' : '' }}">
                         Data Sertifikat
                     </a>
                     <a href="{{ route('admin.users.index') }}"
-                       class="block px-3.5 py-2.5 rounded-lg transition {{ request()->routeIs('admin.users.*') ? 'bg-amber-500 text-slate-950 font-semibold' : 'text-slate-300 hover:bg-slate-800' }}">
+                       class="admin-nav-link {{ request()->routeIs('admin.users.*') ? 'admin-nav-link--active' : '' }}">
                         Pengguna & Kuota
                     </a>
                     <a href="{{ route('admin.templates.index') }}"
-                        class="block px-3.5 py-2.5 rounded-lg transition {{ request()->routeIs('admin.templates.*') ? 'bg-amber-500 text-slate-950 font-semibold' : 'text-slate-300 hover:bg-slate-800' }}">
+                       class="admin-nav-link {{ request()->routeIs('admin.templates.*') ? 'admin-nav-link--active' : '' }}">
                         Template Sertifikat
                     </a>
                 </nav>
             </div>
 
-            <div class="p-4 border-t border-slate-800 text-xs space-y-2">
-                <div class="text-slate-300 font-medium truncate">{{ auth()->user()->name ?? 'Admin' }}</div>
+            <div class="p-4 border-t border-[#E6DCD0] bg-[#FDFBF8] text-xs space-y-2">
+                <div class="text-[#2B1D14] font-semibold truncate">{{ auth()->user()->name ?? 'Admin' }}</div>
                 <div class="flex items-center justify-between gap-2 pt-1">
-                    <a href="{{ route('home') }}" class="text-amber-400 hover:underline">Halaman User</a>
+                    <a href="{{ route('home') }}" class="text-[#7C4D2B] font-semibold hover:underline">Halaman User</a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit" class="text-rose-400 hover:underline">Logout</button>
+                        <button type="submit" class="px-2.5 py-1 rounded-md text-xs font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 transition">Logout</button>
                     </form>
                 </div>
             </div>
@@ -243,13 +308,13 @@
         <!-- Main Content -->
         <main class="flex-1 p-6 md:p-8">
             <div class="max-w-6xl mx-auto">
-                <div class="mb-6">
-                    <h1 class="text-2xl font-bold text-slate-900">@yield('heading', 'Dashboard')</h1>
-                    <p class="text-sm text-slate-500 mt-0.5">@yield('subheading', '')</p>
+                <div class="mb-6 pb-4 border-b border-[#EAE1D6]">
+                    <h1 class="text-2xl font-bold text-[#241710] tracking-tight">@yield('heading', 'Dashboard')</h1>
+                    <p class="text-sm text-[#735E50] mt-1">@yield('subheading', '')</p>
                 </div>
 
                 @if (session('success'))
-                    <div class="mb-5 px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">
+                    <div class="mb-5 px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm shadow-sm">
                         {{ session('success') }}
                     </div>
                 @endif

@@ -5,10 +5,10 @@
 @section('subheading', 'Pantau akun terdaftar, jumlah sertifikat terbit, dan reset kuota gratis')
 
 @section('content')
-    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="wb-card bg-white rounded-xl border border-[#E6DCD0] shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-sm text-left">
-                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <thead class="bg-[#F7F1E9] text-[#6F5B4D] border-b border-[#E6DCD0]">
                     <tr>
                         <th class="py-3 px-4">Nama</th>
                         <th class="py-3 px-4">Email</th>
@@ -18,18 +18,18 @@
                         <th class="py-3 px-4 text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
+                <tbody class="divide-y divide-[#F0E8DE]">
                     @forelse ($users as $user)
-                        <tr class="hover:bg-slate-50">
-                            <td class="py-3 px-4 font-medium text-slate-900">{{ $user->name }}</td>
-                            <td class="py-3 px-4 text-slate-600">{{ $user->email }}</td>
+                        <tr class="hover:bg-[#FCF9F4] transition">
+                            <td class="py-3 px-4 font-medium text-[#2B1D14]">{{ $user->name }}</td>
+                            <td class="py-3 px-4 text-[#6F5B4D]">{{ $user->email }}</td>
                             <td class="py-3 px-4">
-                                <span class="px-2.5 py-1 text-xs rounded-full font-medium {{ $user->role === 'admin' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700' }}">
+                                <span class="px-2.5 py-1 text-xs rounded-full font-semibold {{ $user->role === 'admin' ? 'bg-[#7C4D2B] text-white' : 'bg-[#EFE5D8] text-[#633B1F]' }}">
                                     {{ $user->role }}
                                 </span>
                             </td>
-                            <td class="py-3 px-4">{{ $user->certificates_count }}</td>
-                            <td class="py-3 px-4">{{ $user->free_certificates_used }} / 5</td>
+                            <td class="py-3 px-4 font-medium text-[#2B1D14]">{{ $user->certificates_count }}</td>
+                            <td class="py-3 px-4 text-[#5C483B]">{{ $user->free_certificates_used }} / 5</td>
                             <td class="py-3 px-4 text-right">
                                 <form method="POST"
                                       action="{{ route('admin.users.reset-quota', $user) }}"
@@ -38,7 +38,7 @@
                                     @csrf
                                     @method('PATCH')
                                     <button type="submit"
-                                            class="px-3 py-1.5 text-xs font-medium rounded-md bg-amber-50 text-amber-700 hover:bg-amber-100 transition">
+                                            class="wb-action-soft px-3 py-1.5 text-xs font-semibold rounded-md bg-[#EFE5D8] text-[#633B1F] hover:bg-[#E3D2BE] transition">
                                         Reset Kuota
                                     </button>
                                 </form>
@@ -46,7 +46,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-8 px-4 text-center text-slate-400">
+                            <td colspan="6" class="py-8 px-4 text-center text-[#968172]">
                                 Belum ada pengguna terdaftar.
                             </td>
                         </tr>
@@ -56,7 +56,7 @@
         </div>
 
         @if ($users->hasPages())
-            <div class="px-6 py-4 border-t border-slate-200">
+            <div class="px-6 py-4 border-t border-[#E6DCD0] bg-[#FDFBF8]">
                 {{ $users->links() }}
             </div>
         @endif

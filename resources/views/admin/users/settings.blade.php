@@ -4,25 +4,31 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pengaturan User & Profil Instansi - Certify</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        * { box-sizing: border-box; font-family: Arial, sans-serif; margin: 0; padding: 0; }
-        body { background: #f8fafc; color: #0f172a; padding: 32px 16px; }
+        * { box-sizing: border-box; font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif; margin: 0; padding: 0; }
+        body { background: #FAF7F2; color: #2B1D14; padding: 36px 16px; line-height: 1.5; }
         .container { max-width: 760px; margin: 0 auto; }
-        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .top-bar a { text-decoration: none; color: #2563eb; font-size: 14px; font-weight: bold; }
-        .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; margin-bottom: 22px; }
-        .card h2 { font-size: 18px; margin-bottom: 6px; color: #172554; }
-        .card p.desc { font-size: 13px; color: #64748b; margin-bottom: 18px; }
-        .form-group { margin-bottom: 14px; }
-        label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 6px; color: #334155; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #E6DCD0; }
+        .top-bar h1 { font-size: 24px; font-weight: 700; color: #241710; letter-spacing: -0.015em; }
+        .top-bar a { text-decoration: none; color: #7C4D2B; font-size: 14px; font-weight: 600; transition: color 0.15s ease; }
+        .top-bar a:hover { color: #4B2B15; text-decoration: underline; }
+        .card { background: #FFFFFF; border: 1px solid #E6DCD0; border-radius: 14px; padding: 26px; margin-bottom: 22px; box-shadow: 0 4px 18px rgba(62, 39, 25, 0.04); }
+        .card h2 { font-size: 18px; font-weight: 700; margin-bottom: 6px; color: #2B1D14; }
+        .card p.desc { font-size: 13px; color: #6F5B4D; margin-bottom: 20px; }
+        .form-group { margin-bottom: 16px; }
+        label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #4A372B; }
         input[type="text"], input[type="email"], input[type="password"], input[type="file"], textarea {
-            width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 14px;
+            width: 100%; padding: 10px 13px; border: 1px solid #D6C7B7; border-radius: 8px; font-size: 14px; color: #2B1D14; background: #FFFFFF; transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
-        .btn { background: #2563eb; color: #fff; border: none; padding: 11px 18px; border-radius: 7px; font-size: 14px; cursor: pointer; }
-        .btn:hover { background: #1d4ed8; }
-        .alert-success { background: #dcfce7; color: #166534; padding: 12px 16px; border-radius: 8px; margin-bottom: 18px; font-size: 14px; }
-        .alert-error { background: #fee2e2; color: #991b1b; padding: 12px 16px; border-radius: 8px; margin-bottom: 18px; font-size: 14px; }
-        .logo-preview { margin-top: 8px; max-height: 70px; border-radius: 6px; border: 1px solid #e2e8f0; }
+        input:focus, textarea:focus { outline: none; border-color: #7C4D2B; box-shadow: 0 0 0 3px #EFE5D8; }
+        .btn { background: #7C4D2B; color: #FFFFFF; border: none; padding: 11px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(124, 77, 43, 0.20); transition: background-color 0.15s ease, transform 0.15s ease; }
+        .btn:hover { background: #633B1F; transform: translateY(-1px); }
+        .alert-success { background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; padding: 12px 16px; border-radius: 10px; margin-bottom: 18px; font-size: 14px; }
+        .alert-error { background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; padding: 12px 16px; border-radius: 10px; margin-bottom: 18px; font-size: 14px; }
+        .logo-preview { margin-top: 10px; max-height: 70px; border-radius: 8px; border: 1px solid #E6DCD0; padding: 4px; background: #FAF7F2; }
     </style>
 </head>
 <body>

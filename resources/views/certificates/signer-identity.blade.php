@@ -4,55 +4,61 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Identitas Penandatangan Sertifikat</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body {
-            font-family: Arial, sans-serif;
-            background: #f8fafc;
-            color: #0f172a;
+            font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+            background: #FAF7F2;
+            color: #2B1D14;
             margin: 0;
-            padding: 32px 16px;
+            padding: 36px 16px;
         }
         .card {
             max-width: 560px;
             margin: 0 auto;
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            padding: 28px;
-            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+            background: #FFFFFF;
+            border: 1px solid #E6DCD0;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 8px 26px rgba(62, 39, 25, 0.06);
         }
         .badge {
             display: inline-block;
-            background: #dbeafe;
-            color: #1d4ed8;
+            background: #EFE5D8;
+            color: #7C4D2B;
             font-size: 12px;
-            font-weight: bold;
-            padding: 5px 10px;
+            font-weight: 700;
+            padding: 5px 12px;
             border-radius: 999px;
             margin-bottom: 14px;
         }
         h1 {
             font-size: 22px;
             margin: 0 0 8px;
+            color: #241710;
         }
         .subtitle {
-            color: #64748b;
+            color: #6F5B4D;
             font-size: 14px;
             margin: 0 0 22px;
         }
         .row {
-            padding: 12px 0;
-            border-top: 1px solid #f1f5f9;
+            padding: 13px 0;
+            border-top: 1px solid #EFE5D8;
         }
         .label {
-            font-size: 12px;
-            color: #64748b;
+            font-size: 11px;
+            color: #7C6659;
+            font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.04em;
+            letter-spacing: 0.05em;
         }
         .value {
             font-size: 15px;
             font-weight: 600;
+            color: #2B1D14;
             margin-top: 4px;
         }
     </style>
