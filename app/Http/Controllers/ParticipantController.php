@@ -60,16 +60,26 @@ class ParticipantController extends Controller
         return 'data:image/svg+xml;base64,' . base64_encode((string) $svg);
     }
 
-    private function templateBackgroundDataUri(?string $templateSlug): ?string
+    private function findActiveCustomTemplate(?string $templateKey): ?Template
     {
-        if (!$templateSlug) {
+        if (!$templateKey) {
             return null;
         }
 
-        $customTemplate = Template::query()
-            ->where('slug', $templateSlug)
+        return Template::query()
+            ->where(function ($query) use ($templateKey) {
+                $query->where('slug', $templateKey);
+                if (is_numeric($templateKey)) {
+                    $query->orWhere('id', (int) $templateKey);
+                }
+            })
             ->where('is_active', true)
             ->first();
+    }
+
+    private function templateBackgroundDataUri(?string $templateSlug): ?string
+    {
+        $customTemplate = $this->findActiveCustomTemplate($templateSlug);
 
         if (!$customTemplate || !$customTemplate->image_path) {
             return null;
@@ -134,10 +144,7 @@ class ParticipantController extends Controller
                 'string',
                 function ($attribute, mixed $value, \Closure $fail): void {
                     $builtIn = ['elegant-gold', 'modern-blue', 'academic-green', 'classic-black'];
-                    $existsInDb = Template::query()
-                        ->where('slug', (string) $value)
-                        ->where('is_active', true)
-                        ->exists();
+                    $existsInDb = $this->findActiveCustomTemplate((string) $value) !== null;
 
                     if (!in_array($value, $builtIn, true) && !$existsInDb) {
                         $fail("Field {$attribute} tidak valid atau template tidak aktif.");

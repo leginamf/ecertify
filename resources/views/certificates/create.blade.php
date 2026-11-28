@@ -547,7 +547,7 @@
             </div> --}}
 
             <div class="template-name">
-                {{ ucwords(str_replace('-', ' ', $template)) }}
+                {{ $selectedModel->name ?? ucwords(str_replace('-', ' ', $template)) }}
             </div>
 
             <div class="template-description">

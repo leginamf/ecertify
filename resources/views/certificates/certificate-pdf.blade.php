@@ -64,16 +64,16 @@
         .certificate-date { display: table-cell; width: 38%; text-align: left; vertical-align: bottom; }
         .certificate-signature { display: table-cell; width: 62%; text-align: right; vertical-align: bottom; }
         .footer-label, .footer-value { display: block; }
-        .footer-label { color: #8993a2; font-size: 8px; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; }
-        .footer-value { margin-top: 4px; color: #46556c; font-size: 10px; font-weight: bold; }
+        .footer-label { color: #8993a2; font-size: 8.5px; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; }
+        .footer-value { margin-top: 4px; color: #46556c; font-size: 12px; font-weight: bold; }
 
         .qr-wrapper { display: inline-block; width: 240px; margin-bottom: 6px; text-align: center; }
         .qr-scan-text { display: inline-block; margin-right: 4px; color: #334155; font-size: 8px; font-weight: bold; letter-spacing: 1.5px; vertical-align: middle; }
         .signer-qr { display: inline-block; width: 72px; height: 72px; vertical-align: middle; }
         .signature-placeholder { height: 72px; margin-bottom: 6px; }
         .signature-line { display: block; width: 240px; margin-left: auto; border-top: 1px solid #aeb8c6; }
-        .signer-name { display: block; width: 240px; margin-left: auto; margin-top: 5px; color: #34445c; font-size: 10px; font-weight: bold; text-align: center; }
-        .signer-position { display: block; width: 240px; margin-left: auto; margin-top: 2px; color: #7a8798; font-size: 9px; text-align: center; }
+        .signer-name { display: block; width: 240px; margin-left: auto; margin-top: 5px; color: #34445c; font-size: 13px; font-weight: bold; text-align: center; }
+        .signer-position { display: block; width: 240px; margin-left: auto; margin-top: 2px; color: #7a8798; font-size: 11px; text-align: center; }
 
         .certificate--modern-blue { background: #eef5fb; }
         .certificate--modern-blue .certificate-inner { border-color: #477eaa; background: #f9fcff; }
@@ -93,10 +93,220 @@
         .certificate--classic-black .certificate-corner { border-color: #5b6573; }
         .certificate--classic-black .certificate-brand-mark, .certificate--classic-black .certificate-eyebrow, .certificate--classic-black .certificate-divider { color: #4a5564; }
         .certificate--classic-black .certificate-title, .certificate--classic-black .participant-name { color: #202a38; }
+
+        @if (!empty($templateBackground))
+        @page { size: a4 landscape; margin: 0; }
+        body {
+            margin: 0;
+            padding: 0;
+            position: relative;
+        }
+        .certificate-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 297mm;
+            height: 210mm;
+            z-index: -1;
+        }
+        .certificate--custom {
+            position: relative;
+            width: 297mm;
+            height: 208mm;
+            padding: 0;
+            background: transparent;
+        }
+        .certificate--custom .certificate-inner,
+        .certificate--custom .certificate-content,
+        .certificate--custom .certificate-layout {
+            display: block;
+            position: relative;
+            width: 297mm;
+            height: 208mm;
+            padding: 0;
+            border: none;
+            background: transparent;
+        }
+        .certificate--custom .certificate-corner,
+        .certificate--custom .certificate-divider,
+        .certificate--custom .signature-line {
+            display: none;
+        }
+        .certificate--custom .certificate-brand {
+            position: absolute;
+            top: 16mm;
+            left: 60mm;
+            right: 60mm;
+            margin: 0;
+            text-align: center;
+            font-size: 12px;
+            letter-spacing: 2px;
+        }
+        .certificate--custom .certificate-brand-mark {
+            font-size: 13px;
+        }
+        .certificate--custom .certificate-eyebrow {
+            position: absolute;
+            top: 26mm;
+            left: 55mm;
+            right: 55mm;
+            margin: 0;
+            text-align: center;
+            font-size: 13px;
+            letter-spacing: 3.5px;
+        }
+        .certificate--custom .certificate-title {
+            position: absolute;
+            top: 35mm;
+            left: 48mm;
+            right: 48mm;
+            margin: 0;
+            text-align: center;
+            font-size: 31px;
+            line-height: 1.15;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        .certificate--custom .certificate-name-zone {
+            position: static;
+        }
+        .certificate--custom .certificate-presented {
+            position: absolute;
+            top: 66mm;
+            left: 48mm;
+            right: 48mm;
+            margin: 0;
+            text-align: center;
+            font-size: 14px;
+        }
+        .certificate--custom .participant-name {
+            position: absolute;
+            bottom: 98.5mm;
+            left: 38mm;
+            right: 38mm;
+            margin: 0;
+            text-align: center;
+            font-size: 38px;
+            line-height: 1.1;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        .certificate--custom .certificate-details {
+            position: absolute;
+            top: 116.5mm;
+            left: 52mm;
+            right: 52mm;
+            width: 193mm;
+            text-align: center;
+        }
+        .certificate--custom .participant-institution {
+            margin: 0 0 3px;
+            font-size: 13.5px;
+            font-weight: bold;
+            color: #334155;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        .certificate--custom .event-description {
+            width: 100%;
+            max-width: 193mm;
+            margin: 0 auto;
+            font-size: 12px;
+            line-height: 1.38;
+            color: #475569;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        .certificate--custom .certificate-footer {
+            position: static;
+            display: block;
+            margin: 0;
+        }
+        .certificate--custom .certificate-signature {
+            position: absolute;
+            top: 135mm;
+            left: 40mm;
+            width: 86mm;
+            display: block;
+            text-align: center;
+        }
+        .certificate--custom .signature-top {
+            height: 30mm;
+            width: 86mm;
+            text-align: center;
+            vertical-align: bottom;
+        }
+        .certificate--custom .signature-date {
+            margin: 0 0 4px;
+            font-size: 13.5px;
+        }
+        .certificate--custom .signature {
+            max-width: 72mm;
+            max-height: 21mm;
+            display: inline-block;
+        }
+        .certificate--custom .signature-placeholder {
+            height: 20mm;
+            margin: 0;
+        }
+        .certificate--custom .signer-meta {
+            position: absolute;
+            top: 35.5mm;
+            left: 0;
+            width: 86mm;
+            text-align: center;
+        }
+        .certificate--custom .signer-name {
+            width: 86mm;
+            margin: 0;
+            text-align: center;
+            font-size: 16px;
+            line-height: 1.2;
+        }
+        .certificate--custom .signer-position {
+            width: 86mm;
+            margin: 3px 0 0;
+            text-align: center;
+            font-size: 13.5px;
+            line-height: 1.2;
+        }
+        .certificate--custom .certificate-qr-area {
+            position: absolute;
+            top: 135mm;
+            right: 40mm;
+            width: 86mm;
+            display: block;
+            text-align: center;
+        }
+        .certificate--custom .qr-top {
+            height: 30mm;
+            width: 86mm;
+            text-align: center;
+        }
+        .certificate--custom .qr-wrapper {
+            width: auto;
+            margin: 0 auto;
+        }
+        .certificate--custom .signer-qr {
+            width: 66px;
+            height: 66px;
+        }
+        .certificate--custom .qr-caption {
+            position: absolute;
+            top: 35.5mm;
+            left: 0;
+            width: 86mm;
+            text-align: center;
+            font-size: 10.5px;
+        }
+        @endif
     </style>
 </head>
 <body>
-    <div class="certificate certificate--{{ $certificateData['template'] }}">
+    @if (!empty($templateBackground))
+        <img class="certificate-bg" src="{{ $templateBackground }}" alt="Template Sertifikat">
+    @endif
+    <div class="certificate certificate--{{ $certificateData['template'] }} {{ !empty($templateBackground) ? 'certificate--custom' : '' }}">
         <div class="certificate-inner">
             <div class="certificate-content">
                 @include('certificates.partials.certificate-content', [

@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use App\Models\Template;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class CmsController extends Controller
 {
@@ -144,6 +145,40 @@ class CmsController extends Controller
             );
         }
 
+        $templateBackground = null;
+        if ($batch && $batch->template) {
+            $customTemplate = Template::query()
+                ->where(function ($query) use ($batch) {
+                    $query->where('slug', $batch->template);
+                    if (is_numeric($batch->template)) {
+                        $query->orWhere('id', (int) $batch->template);
+                    }
+                })
+                ->first();
+
+            if ($customTemplate && $customTemplate->image_path && Storage::disk('public')->exists($customTemplate->image_path)) {
+                $tplFullPath = Storage::disk('public')->path($customTemplate->image_path);
+                $tplMime = function_exists('mime_content_type')
+                    ? (mime_content_type($tplFullPath) ?: 'image/png')
+                    : 'image/png';
+
+                $templateBackground = 'data:' . $tplMime . ';base64,' . base64_encode(
+                    Storage::disk('public')->get($customTemplate->image_path)
+                );
+            }
+        }
+
+        $signerQrImage = null;
+        if ($certificate->verification_code) {
+            $url = route('certificates.signer', ['verification_code' => $certificate->verification_code]);
+            $svg = QrCode::format('svg')
+                ->size(110)
+                ->margin(1)
+                ->errorCorrection('M')
+                ->generate($url);
+            $signerQrImage = 'data:image/svg+xml;base64,' . base64_encode((string) $svg);
+        }
+
         $filename = Str::slug($certificate->recipient_name) ?: 'peserta';
 
         return Pdf::loadView('certificates.certificate-pdf', [
@@ -154,15 +189,17 @@ class CmsController extends Controller
                 'verification_code' => $certificate->verification_code,
             ],
             'certificateData' => [
-                'organization_name' => $batch->organization_name,
-                'event_name' => $batch->event_name,
-                'event_date' => optional($batch->event_date)->format('Y-m-d'),
-                'description' => $batch->description,
-                'signer_name' => $batch->signer_name,
-                'signer_position' => $batch->signer_position,
-                'template' => $batch->template,
+                'organization_name' => $batch?->organization_name,
+                'event_name' => $batch?->event_name,
+                'event_date' => optional($batch?->event_date)->format('Y-m-d'),
+                'description' => $batch?->description,
+                'signer_name' => $batch?->signer_name,
+                'signer_position' => $batch?->signer_position,
+                'template' => $batch?->template ?? 'elegant-gold',
             ],
             'signatureImage' => $signatureImage,
+            'signerQrImage' => $signerQrImage,
+            'templateBackground' => $templateBackground,
         ])->setPaper('a4', 'landscape')
             ->download("sertifikat-{$filename}.pdf");
     }
