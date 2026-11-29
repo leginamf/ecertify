@@ -423,6 +423,106 @@
             display: none !important;
         }
 
+        /* SYNC & 4-LOGO INSTANSI */
+        .sync-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 14px;
+            margin-bottom: 18px;
+            background: #F6F0E8;
+            border: 1px solid #DFCEBA;
+            border-radius: 10px;
+            font-size: 12.5px;
+            color: #4B2B15;
+        }
+
+        .sync-banner a {
+            color: #7C4D2B;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .sync-banner a:hover {
+            text-decoration: underline;
+        }
+
+        .logo-slots-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        @media (max-width: 600px) {
+            .logo-slots-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .logo-slot-card {
+            background: #FAF7F2;
+            border: 1px solid #E6DCD0;
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .logo-slot-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .logo-slot-name {
+            font-size: 12px;
+            font-weight: 700;
+            color: #7C4D2B;
+        }
+
+        .logo-slot-check {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #4A372B;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .logo-slot-check input {
+            width: auto;
+            padding: 0;
+        }
+
+        .logo-slot-thumb {
+            margin-bottom: 8px;
+            padding: 8px;
+            background: #FFFFFF;
+            border: 1px solid #E6DCD0;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 54px;
+        }
+
+        .logo-slot-thumb img {
+            max-height: 44px;
+            max-width: 110px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .logo-slot-card input[type="file"] {
+            padding: 8px 10px;
+            font-size: 12px;
+        }
+
         @media(max-width: 800px) {
             .content {
                 grid-template-columns: 1fr;
@@ -498,12 +598,78 @@
                     </div>
                 @endif
 
+                <div class="sync-banner">
+                    <span>Data instansi, penandatangan, dan logo disinkronkan dari <strong>Pengaturan & Instansi</strong>.</span>
+                    <a href="{{ route('user.settings.edit') }}">Edit Profil Instansi →</a>
+                </div>
+
                 <div class="form-group">
                     <label>Nama Organisasi</label>
                     <input type="text"
                            name="organization_name"
-                           value="{{ old('organization_name', $certificateData['organization_name'] ?? '') }}"
+                           value="{{ old('organization_name', $certificateData['organization_name'] ?? ($userProfile->organization_name ?? '')) }}"
                            placeholder="Contoh: Politeknik Mardira Indonesia">
+                </div>
+
+                <div class="form-group">
+                    <label>Logo Instansi Resmi &amp; Sponsorship</label>
+                    <input type="hidden" name="logo_slots_submitted" value="1">
+                    @php
+                        $activeLogoSlots = $logoSlots ?? ($certificateData['logo_slots'] ?? [1 => null, 2 => null, 3 => null, 4 => null]);
+                        $selectedSlots = old('selected_logo_slots', $certificateData['selected_logo_slots'] ?? null);
+                        $certLogoLabels = [
+                            1 => ['title' => 'Logo Instansi Resmi', 'required' => true],
+                            2 => ['title' => 'Logo Sponsorship 1', 'required' => false],
+                            3 => ['title' => 'Logo Sponsorship 2', 'required' => false],
+                            4 => ['title' => 'Logo Sponsorship 3', 'required' => false],
+                        ];
+                    @endphp
+                    <div class="logo-slots-grid">
+                        @for ($slot = 1; $slot <= 4; $slot++)
+                            @php
+                                $slotPath = $activeLogoSlots[$slot] ?? null;
+                                $slotMeta = $certLogoLabels[$slot];
+                                $isChecked = $slotMeta['required']
+                                    ? true
+                                    : (is_array($selectedSlots)
+                                        ? (!empty($selectedSlots[$slot]) || in_array($slot, $selectedSlots, true))
+                                        : !empty($slotPath));
+                            @endphp
+                            <div class="logo-slot-card">
+                                <div class="logo-slot-head">
+                                    <span class="logo-slot-name">
+                                        {{ $slotMeta['title'] }}
+                                        @if ($slotMeta['required'])
+                                            <span style="color:#B91C1C;">*</span>
+                                        @endif
+                                    </span>
+                                    @if ($slotMeta['required'])
+                                        <input type="hidden" name="selected_logo_slots[1]" value="1">
+                                        <span style="font-size:11px;font-weight:700;color:#7C4D2B;background:#EFE5D8;padding:2px 8px;border-radius:999px;">Wajib</span>
+                                    @else
+                                        <label class="logo-slot-check">
+                                            <input type="checkbox"
+                                                   name="selected_logo_slots[{{ $slot }}]"
+                                                   value="1"
+                                                   {{ $isChecked ? 'checked' : '' }}>
+                                            Tampilkan
+                                        </label>
+                                    @endif
+                                </div>
+                                @if (!empty($slotPath))
+                                    <div class="logo-slot-thumb">
+                                        <img src="{{ asset('storage/' . ltrim($slotPath, '/')) }}"
+                                             alt="{{ $slotMeta['title'] }}">
+                                    </div>
+                                @endif
+                                <input type="file"
+                                       name="organization_logos[{{ $slot }}]"
+                                       accept=".jpg,.jpeg,.png,.webp"
+                                       {{ $slotMeta['required'] && empty($slotPath) ? 'required' : '' }}>
+                            </div>
+                        @endfor
+                    </div>
+                    <span class="hint">Logo Instansi Resmi wajib diisi. Logo Sponsorship 1–3 opsional; jika hanya mencetak Logo Instansi Resmi saja, posisinya otomatis lurus rata tengah di sertifikat.</span>
                 </div>
 
                 <div class="form-group">

@@ -48,7 +48,25 @@
         .certificate-corner--top-right { top: 0; right: 0; border-width: 1px 1px 0 0; }
         .certificate-corner--bottom-left { bottom: 0; left: 0; border-width: 0 0 1px 1px; }
         .certificate-corner--bottom-right { right: 0; bottom: 0; border-width: 0 1px 1px 0; }
-        .certificate-brand { margin: 0 0 14px; color: #64748b; font-size: 10px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; }
+        .certificate-logos {
+            width: 100%;
+            margin: 0 auto 8px;
+            text-align: center;
+            line-height: 1;
+        }
+        .certificate-logo-item {
+            display: inline-block;
+            margin: 0 7px;
+            vertical-align: middle;
+        }
+        .certificate-logo-item img {
+            max-height: 38px;
+            max-width: 90px;
+            width: auto;
+            height: auto;
+            vertical-align: middle;
+        }
+        .certificate-brand { margin: 0 0 12px; color: #64748b; font-size: 10px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; text-align: center; }
         .certificate-brand-mark { display: inline-block; margin-right: 7px; color: #9a7437; font-family: DejaVu Serif, serif; }
         .certificate-eyebrow { margin: 0; color: #9a7437; font-size: 10px; font-weight: bold; letter-spacing: 4px; }
         .certificate-title { margin: 8px 0; color: #243650; font-family: DejaVu Serif, serif; font-size: 28px; font-weight: normal; }
@@ -132,9 +150,28 @@
         .certificate--custom .signature-line {
             display: none;
         }
+        .certificate--custom .certificate-logos {
+            position: absolute;
+            top: 7mm;
+            left: 40mm;
+            right: 40mm;
+            margin: 0;
+            text-align: center;
+        }
+        .certificate--custom .certificate-logo-item {
+            display: inline-block;
+            margin: 0 4mm;
+            vertical-align: middle;
+        }
+        .certificate--custom .certificate-logo-item img {
+            max-height: 12mm;
+            max-width: 30mm;
+            width: auto;
+            height: auto;
+        }
         .certificate--custom .certificate-brand {
             position: absolute;
-            top: 16mm;
+            top: {{ !empty($logoImages) ? '21mm' : '16mm' }};
             left: 60mm;
             right: 60mm;
             margin: 0;
@@ -147,7 +184,7 @@
         }
         .certificate--custom .certificate-eyebrow {
             position: absolute;
-            top: 26mm;
+            top: {{ !empty($logoImages) ? '27.5mm' : '26mm' }};
             left: 55mm;
             right: 55mm;
             margin: 0;
@@ -157,7 +194,7 @@
         }
         .certificate--custom .certificate-title {
             position: absolute;
-            top: 35mm;
+            top: {{ !empty($logoImages) ? '35mm' : '35mm' }};
             left: 48mm;
             right: 48mm;
             margin: 0;
@@ -315,6 +352,7 @@
                     'signatureImage' => $signatureImage,
                     'signerQrImage' => $signerQrImage ?? null,
                     'templateBackground' => $templateBackground ?? null,
+                    'logoImages' => $logoImages ?? [],
                 ])
             </div>
         </div>

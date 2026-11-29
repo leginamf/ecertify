@@ -93,6 +93,30 @@ class ParticipantController extends Controller
         return $this->fileToDataUri('local', $path);
     }
 
+    /**
+     * Convert stored public logo paths into base64 data URIs for preview and PDF rendering.
+     *
+     * @param  array<int|string, string|null>  $paths
+     * @return list<string>
+     */
+    private function logoDataUris(array $paths): array
+    {
+        $uris = [];
+
+        foreach ($paths as $path) {
+            if (empty($path)) {
+                continue;
+            }
+
+            $uri = $this->fileToDataUri('public', ltrim((string) $path, '/'));
+            if ($uri) {
+                $uris[] = $uri;
+            }
+        }
+
+        return $uris;
+    }
+
     public function downloadTemplate()
     {
         $spreadsheet = new Spreadsheet();
@@ -141,6 +165,10 @@ class ParticipantController extends Controller
                 'max:5120',
             ],
             'signature' => 'nullable|image|mimes:png,jpg,jpeg|max:2048',
+            'organization_logos' => 'nullable|array',
+            'organization_logos.*' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:2048',
+            'selected_logo_slots' => 'nullable|array',
+            'selected_logo_slots.*' => 'nullable|boolean',
             'organization_name' => 'nullable|string|max:255',
             'event_name' => 'nullable|string|max:255',
             'event_date' => 'nullable|date',
@@ -292,6 +320,59 @@ class ParticipantController extends Controller
             $certificateData['signature'] = session('certificateSignature');
         }
 
+        $userLogoSlots = $currentUser
+            ? $currentUser->resolvedOrganizationLogos()
+            : [1 => null, 2 => null, 3 => null, 4 => null];
+        $sessionLogoSlots = session('certificateData.logo_slots', []);
+        $resolvedSlots = [];
+        $hasSlotSelection = $request->has('logo_slots_submitted');
+        $selectedSlotFlags = $request->input('selected_logo_slots', []);
+        $activeLogoPaths = [];
+        $selectedSlotNumbers = [];
+
+        $existingOfficialLogo = $sessionLogoSlots[1] ?? $userLogoSlots[1] ?? null;
+        if (empty($existingOfficialLogo) && !$request->hasFile('organization_logos.1')) {
+            return back()->withInput()->withErrors([
+                'organization_logos.1' => 'Logo Instansi Resmi wajib diisi (unggah pada form ini atau di Pengaturan & Instansi).',
+            ]);
+        }
+
+        for ($slot = 1; $slot <= 4; $slot++) {
+            $existingPath = $sessionLogoSlots[$slot] ?? $userLogoSlots[$slot] ?? null;
+            $uploadedLogo = $request->file("organization_logos.{$slot}");
+
+            if ($uploadedLogo) {
+                $existingPath = $uploadedLogo->store('organization-logos', 'public');
+                if ($currentUser && empty($userLogoSlots[$slot])) {
+                    $userLogoSlots[$slot] = $existingPath;
+                }
+            }
+
+            $resolvedSlots[$slot] = $existingPath;
+
+            $isSelected = $slot === 1
+                ? true
+                : ($hasSlotSelection
+                    ? (!empty($selectedSlotFlags[$slot]) || $uploadedLogo !== null)
+                    : !empty($existingPath));
+
+            if ($isSelected && !empty($existingPath)) {
+                $activeLogoPaths[] = $existingPath;
+                $selectedSlotNumbers[] = $slot;
+            }
+        }
+
+        if ($currentUser) {
+            $currentUser->update([
+                'organization_logos' => $userLogoSlots,
+                'organization_logo_path' => collect($userLogoSlots)->first(fn ($p) => !empty($p)),
+            ]);
+        }
+
+        $certificateData['logo_slots'] = $resolvedSlots;
+        $certificateData['selected_logo_slots'] = $selectedSlotNumbers;
+        $certificateData['organization_logos'] = $activeLogoPaths;
+
         // SIMPAN KE DATABASE AGAR MUNCUL DI CMS
         DB::transaction(function () use ($certificateData, &$participants, $currentUser, $freeToUse, $paidToUse): void {
             $userId = $currentUser?->id;
@@ -306,6 +387,7 @@ class ParticipantController extends Controller
                 'signer_name' => $certificateData['signer_name'] ?? null,
                 'signer_position' => $certificateData['signer_position'] ?? null,
                 'signature_path' => $certificateData['signature'] ?? null,
+                'organization_logos' => $certificateData['organization_logos'] ?? [],
             ]);
 
             foreach ($participants as $i => $participant) {
@@ -353,6 +435,7 @@ class ParticipantController extends Controller
         $signatureImage = $this->signatureDataUri($certificateData['signature']);
         $signerQrImage = $participants[0]['signer_qr_image'] ?? null;
         $templateBackground = $this->templateBackgroundDataUri($certificateData['template'] ?? null);
+        $logoImages = $this->logoDataUris($certificateData['organization_logos'] ?? []);
 
         return view('certificates.participants-preview', [
             'participants' => $participants,
@@ -360,6 +443,7 @@ class ParticipantController extends Controller
             'signatureImage' => $signatureImage,
             'signerQrImage' => $signerQrImage,
             'templateBackground' => $templateBackground,
+            'logoImages' => $logoImages,
         ]);
     }
 
@@ -389,6 +473,10 @@ class ParticipantController extends Controller
             $certificateData['template'] ?? null
         );
 
+        $logoImages = $this->logoDataUris(
+            $certificateData['organization_logos'] ?? []
+        );
+
         $filename = Str::slug($participants[$index]['name']) ?: 'peserta';
 
         return Pdf::loadView('certificates.certificate-pdf', [
@@ -397,6 +485,7 @@ class ParticipantController extends Controller
             'signatureImage' => $signatureImage,
             'signerQrImage' => $signerQrImage,
             'templateBackground' => $templateBackground,
+            'logoImages' => $logoImages,
         ])->setPaper('a4', 'landscape')
             ->download("sertifikat-{$filename}.pdf");
     }

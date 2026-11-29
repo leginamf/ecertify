@@ -18,10 +18,12 @@ class CertificateBatch extends Model
         'signer_name',
         'signer_position',
         'signature_path',
+        'organization_logos',
     ];
 
     protected $casts = [
         'event_date' => 'date',
+        'organization_logos' => 'array',
     ];
 
     public function user(): BelongsTo

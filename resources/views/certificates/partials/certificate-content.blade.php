@@ -4,10 +4,26 @@
     <div class="certificate-corner certificate-corner--bottom-left"></div>
     <div class="certificate-corner certificate-corner--bottom-right"></div>
 
+    @php
+        $resolvedLogos = array_values(array_filter($logoImages ?? []));
+    @endphp
+
     <div class="certificate-header-zone">
         <div class="certificate-header-top">
+            @if (count($resolvedLogos) > 0)
+                <div class="certificate-logos certificate-logos--count-{{ count($resolvedLogos) }}">
+                    @foreach ($resolvedLogos as $logoSrc)
+                        <span class="certificate-logo-item">
+                            <img src="{{ $logoSrc }}" alt="Logo Instansi">
+                        </span>
+                    @endforeach
+                </div>
+            @endif
+
             <div class="certificate-brand">
-                <span class="certificate-brand-mark">C</span>
+                @if (count($resolvedLogos) === 0)
+                    <span class="certificate-brand-mark">C</span>
+                @endif
                 <span>{{ $certificateData['organization_name'] ?: 'CERTIFY' }}</span>
             </div>
 

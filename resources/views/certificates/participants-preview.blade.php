@@ -119,9 +119,10 @@
         .certificate-brand {
             display: flex;
             align-items: center;
+            justify-content: center;
             gap: 8px;
             max-width: 90%;
-            margin-bottom: clamp(6px, 1.5%, 14px);
+            margin: 0 auto clamp(6px, 1.5%, 14px);
             overflow: hidden;
             color: #64748b;
             font-size: clamp(8px, 1vw, 12px);
@@ -130,6 +131,28 @@
             text-overflow: ellipsis;
             text-transform: uppercase;
             white-space: nowrap;
+        }
+        .certificate-logos {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(10px, 2vw, 22px);
+            width: 100%;
+            margin: 0 auto clamp(4px, 1%, 10px);
+        }
+        .certificate-logo-item {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 auto;
+        }
+        .certificate-logo-item img {
+            max-height: clamp(24px, 4.2vw, 44px);
+            max-width: clamp(54px, 9vw, 96px);
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
         }
         .certificate-brand-mark {
             display: grid;
@@ -314,12 +337,28 @@
 
         .certificate--custom .certificate-header-zone {
             height: 30%;
-            padding: 7.5% 21% 0;
+            padding: {{ !empty($logoImages) ? '4.5% 18% 0' : '7.5% 21% 0' }};
             justify-content: flex-start;
             flex-shrink: 0;
         }
         .certificate--custom .certificate-header-top {
-            gap: 0.85cqi;
+            gap: {{ !empty($logoImages) ? '0.6cqi' : '0.85cqi' }};
+        }
+        .certificate--custom .certificate-logos {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.6cqi;
+            width: 100%;
+            margin: 0 auto 0.25cqi;
+        }
+        .certificate--custom .certificate-logo-item img {
+            max-height: clamp(18px, 4.4cqi, 42px);
+            max-width: clamp(36px, 9.5cqi, 96px);
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
         }
         .certificate--custom .certificate-brand {
             max-width: 100%;
@@ -566,6 +605,7 @@
                         'certificateData' => $certificateData,
                         'signatureImage' => $signatureImage,
                         'signerQrImage' => $signerQrImage ?? ($participant['signer_qr_image'] ?? null),
+                        'logoImages' => $logoImages ?? [],
                     ])
                 </div>
             </div>

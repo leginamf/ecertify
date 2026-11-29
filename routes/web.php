@@ -45,17 +45,45 @@ Route::middleware('auth')->group(function () {
         ->name('participants.preview');
 
     Route::get('/certificates/create/{template}', function ($template) {
-    $selectedTemplate = \App\Models\Template::where('slug', $template)
-        ->orWhere('id', $template)
-        ->firstOrFail();
+        $selectedTemplate = \App\Models\Template::where('slug', $template)
+            ->orWhere('id', $template)
+            ->firstOrFail();
 
-    return view('certificates.create', [
-        'template' => $selectedTemplate->slug ?? $selectedTemplate->id,
-        'templateModel' => $selectedTemplate,
-        'certificateData' => session('certificateData', []),
-        'participants' => session('certificateParticipants', []),
-    ]);
-})->name('certificates.create');
+        /** @var \App\Models\User|null $authUser */
+        $authUser = Auth::user();
+        $sessionData = session('certificateData', []);
+        $userLogoSlots = $authUser ? $authUser->resolvedOrganizationLogos() : [1 => null, 2 => null, 3 => null, 4 => null];
+        $sessionLogoSlots = is_array($sessionData['logo_slots'] ?? null) ? $sessionData['logo_slots'] : [];
+
+        $mergedLogoSlots = [];
+        for ($slot = 1; $slot <= 4; $slot++) {
+            $mergedLogoSlots[$slot] = !empty($sessionLogoSlots[$slot])
+                ? $sessionLogoSlots[$slot]
+                : ($userLogoSlots[$slot] ?? null);
+        }
+
+        $syncedCertificateData = array_merge($sessionData, [
+            'organization_name' => ($sessionData['organization_name'] ?? '') !== ''
+                ? $sessionData['organization_name']
+                : ($authUser?->organization_name ?? ''),
+            'signer_name' => ($sessionData['signer_name'] ?? '') !== ''
+                ? $sessionData['signer_name']
+                : ($authUser?->default_signer_name ?? ''),
+            'signer_position' => ($sessionData['signer_position'] ?? '') !== ''
+                ? $sessionData['signer_position']
+                : ($authUser?->default_signer_position ?? ''),
+            'logo_slots' => $mergedLogoSlots,
+        ]);
+
+        return view('certificates.create', [
+            'template' => $selectedTemplate->slug ?? $selectedTemplate->id,
+            'templateModel' => $selectedTemplate,
+            'certificateData' => $syncedCertificateData,
+            'participants' => session('certificateParticipants', []),
+            'logoSlots' => $mergedLogoSlots,
+            'userProfile' => $authUser,
+        ]);
+    })->name('certificates.create');
 
     Route::middleware('auth')->group(function () {
         Route::get('/pengaturan', [UserSettingController::class, 'edit'])->name('user.settings.edit');
@@ -93,6 +121,12 @@ Route::middleware(['auth', 'admin'])
     ->group(function () {
         Route::get('/dashboard', [CmsController::class, 'dashboard'])->name('dashboard');
         Route::get('/batches', [CmsController::class, 'batches'])->name('batches.index');
+        Route::get('/batches/create', [CmsController::class, 'createBatch'])->name('batches.create');
+        Route::post('/batches', [CmsController::class, 'storeBatch'])->name('batches.store');
+        Route::get('/batches/{batch}', [CmsController::class, 'showBatch'])->name('batches.show');
+        Route::get('/batches/{batch}/edit', [CmsController::class, 'editBatch'])->name('batches.edit');
+        Route::put('/batches/{batch}', [CmsController::class, 'updateBatch'])->name('batches.update');
+        Route::delete('/batches/{batch}', [CmsController::class, 'destroyBatch'])->name('batches.destroy');
         Route::get('/certificates', [CmsController::class, 'certificates'])->name('certificates.index');
         Route::get('/certificates/{certificate}/download', [CmsController::class, 'downloadPdf'])->name('certificates.download');
         Route::delete('/certificates/{certificate}', [CmsController::class, 'destroyCertificate'])->name('certificates.destroy');

@@ -10,7 +10,7 @@
     <style>
         * { box-sizing: border-box; font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif; margin: 0; padding: 0; }
         body { background: #FAF7F2; color: #2B1D14; padding: 36px 16px; line-height: 1.5; }
-        .container { max-width: 760px; margin: 0 auto; }
+        .container { max-width: 780px; margin: 0 auto; }
         .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #E6DCD0; }
         .top-bar h1 { font-size: 24px; font-weight: 700; color: #241710; letter-spacing: -0.015em; }
         .top-bar a { text-decoration: none; color: #7C4D2B; font-size: 14px; font-weight: 600; transition: color 0.15s ease; }
@@ -28,7 +28,15 @@
         .btn:hover { background: #633B1F; transform: translateY(-1px); }
         .alert-success { background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; padding: 12px 16px; border-radius: 10px; margin-bottom: 18px; font-size: 14px; }
         .alert-error { background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; padding: 12px 16px; border-radius: 10px; margin-bottom: 18px; font-size: 14px; }
-        .logo-preview { margin-top: 10px; max-height: 70px; border-radius: 8px; border: 1px solid #E6DCD0; padding: 4px; background: #FAF7F2; }
+        .logos-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 8px; }
+        @media (max-width: 640px) { .logos-grid { grid-template-columns: 1fr; } }
+        .logo-slot { background: #FAF7F2; border: 1px solid #E6DCD0; border-radius: 10px; padding: 14px; }
+        .logo-slot-title { font-size: 12px; font-weight: 700; color: #7C4D2B; margin-bottom: 8px; }
+        .logo-preview-wrap { margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px; background: #FFFFFF; border: 1px solid #E6DCD0; border-radius: 8px; }
+        .logo-preview { max-height: 54px; max-width: 120px; object-fit: contain; display: block; }
+        .remove-check { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #B91C1C; cursor: pointer; margin: 0; }
+        .remove-check input { width: auto; }
+        .hint { font-size: 12px; color: #7C6659; margin-top: 4px; }
     </style>
 </head>
 <body>
@@ -54,7 +62,7 @@
 
     <div class="card">
         <h2>Profil User & Instansi</h2>
-        <p class="desc">Data instansi dan penandatangan default akan membantu mengisi form pembuatan sertifikat.</p>
+        <p class="desc">Data instansi, penandatangan default, dan hingga 4 logo instansi akan otomatis tersinkron ke form pembuatan sertifikat.</p>
 
         <form action="{{ route('user.settings.profile.update') }}" method="POST" enctype="multipart/form-data">
             @csrf
@@ -91,11 +99,56 @@
             </div>
 
             <div class="form-group">
-                <label for="organization_logo">Logo Instansi (JPG/PNG, maks 2MB)</label>
-                <input id="organization_logo" type="file" name="organization_logo" accept=".jpg,.jpeg,.png">
-                @if ($user->organization_logo_path)
-                    <img src="{{ asset('storage/' . $user->organization_logo_path) }}" alt="Logo Instansi" class="logo-preview">
-                @endif
+                <label>Logo Instansi Resmi &amp; Sponsorship (Maksimal 4 Logo — JPG/PNG/WEBP, maks 2MB per file)</label>
+                <p class="hint">Logo Instansi Resmi wajib diisi. Logo Sponsorship 1–3 bersifat opsional; jika hanya 1 logo yang dipakai, posisinya otomatis rata tengah pada sertifikat.</p>
+
+                @php
+                    $slots = $logoSlots ?? $user->resolvedOrganizationLogos();
+                    $slotLabels = [
+                        1 => ['title' => 'Logo Instansi Resmi', 'required' => true],
+                        2 => ['title' => 'Logo Sponsorship 1', 'required' => false],
+                        3 => ['title' => 'Logo Sponsorship 2', 'required' => false],
+                        4 => ['title' => 'Logo Sponsorship 3', 'required' => false],
+                    ];
+                @endphp
+
+                <div class="logos-grid">
+                    @for ($slot = 1; $slot <= 4; $slot++)
+                        @php
+                            $slotPath = $slots[$slot] ?? null;
+                            $slotMeta = $slotLabels[$slot];
+                        @endphp
+                        <div class="logo-slot">
+                            <div class="logo-slot-title">
+                                {{ $slotMeta['title'] }}
+                                @if ($slotMeta['required'])
+                                    <span style="color:#B91C1C;">*</span>
+                                    <span style="font-size:11px;font-weight:600;color:#7C4D2B;background:#EFE5D8;padding:1px 7px;border-radius:999px;margin-left:4px;">Wajib</span>
+                                @else
+                                    <span style="font-size:11px;font-weight:500;color:#8A7465;margin-left:4px;">(Opsional)</span>
+                                @endif
+                            </div>
+                            <input id="organization_logos_{{ $slot }}"
+                                   type="file"
+                                   name="organization_logos[{{ $slot }}]"
+                                   accept=".jpg,.jpeg,.png,.webp"
+                                   {{ $slotMeta['required'] && empty($slotPath) ? 'required' : '' }}>
+                            @if (!empty($slotPath))
+                                <div class="logo-preview-wrap">
+                                    <img src="{{ asset('storage/' . ltrim($slotPath, '/')) }}"
+                                         alt="{{ $slotMeta['title'] }}"
+                                         class="logo-preview">
+                                    @if (!$slotMeta['required'])
+                                        <label class="remove-check">
+                                            <input type="checkbox" name="remove_logos[{{ $slot }}]" value="1">
+                                            Hapus
+                                        </label>
+                                    @endif
+                                </div>
+                            @endif
+                        </div>
+                    @endfor
+                </div>
             </div>
 
             <button type="submit" class="btn">Simpan Profil</button>

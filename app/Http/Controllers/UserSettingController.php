@@ -14,8 +14,12 @@ class UserSettingController extends Controller
 {
     public function edit(): View
     {
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+
         return view('admin.users.settings', [
-            'user' => Auth::user(),
+            'user' => $user,
+            'logoSlots' => $user->resolvedOrganizationLogos(),
         ]);
     }
 
@@ -31,17 +35,48 @@ class UserSettingController extends Controller
             'organization_address' => ['nullable', 'string', 'max:500'],
             'default_signer_name' => ['nullable', 'string', 'max:255'],
             'default_signer_position' => ['nullable', 'string', 'max:255'],
-            'organization_logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg', 'max:2048'],
+            'organization_logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
+            'organization_logos' => ['nullable', 'array'],
+            'organization_logos.*' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
+            'remove_logos' => ['nullable', 'array'],
+            'remove_logos.*' => ['nullable', 'boolean'],
         ]);
 
-        if ($request->hasFile('organization_logo')) {
-            if ($user->organization_logo_path) {
-                Storage::disk('public')->delete($user->organization_logo_path);
+        $slots = $user->resolvedOrganizationLogos();
+        $removeFlags = $request->input('remove_logos', []);
+
+        $hasExistingOfficialLogo = !empty($slots[1]);
+        $hasUploadedOfficialLogo = $request->hasFile('organization_logos.1') || $request->hasFile('organization_logo');
+
+        if (!$hasExistingOfficialLogo && !$hasUploadedOfficialLogo) {
+            return back()->withInput()->withErrors([
+                'organization_logos.1' => 'Logo Instansi Resmi wajib diisi.',
+            ]);
+        }
+
+        for ($slot = 1; $slot <= 4; $slot++) {
+            $shouldRemove = $slot > 1 && !empty($removeFlags[$slot]);
+            $uploadedFile = $request->file("organization_logos.{$slot}");
+
+            if ($slot === 1 && !$uploadedFile && $request->hasFile('organization_logo')) {
+                $uploadedFile = $request->file('organization_logo');
             }
 
-            $validated['organization_logo_path'] = $request->file('organization_logo')
-                ->store('organization-logos', 'public');
+            if ($shouldRemove && !$uploadedFile && !empty($slots[$slot])) {
+                Storage::disk('public')->delete($slots[$slot]);
+                $slots[$slot] = null;
+            }
+
+            if ($uploadedFile) {
+                if (!empty($slots[$slot])) {
+                    Storage::disk('public')->delete($slots[$slot]);
+                }
+
+                $slots[$slot] = $uploadedFile->store('organization-logos', 'public');
+            }
         }
+
+        $firstLogo = collect($slots)->first(fn ($path) => !empty($path));
 
         $user->update([
             'name' => $validated['name'],
@@ -50,7 +85,8 @@ class UserSettingController extends Controller
             'organization_address' => $validated['organization_address'] ?? null,
             'default_signer_name' => $validated['default_signer_name'] ?? null,
             'default_signer_position' => $validated['default_signer_position'] ?? null,
-            'organization_logo_path' => $validated['organization_logo_path'] ?? $user->organization_logo_path,
+            'organization_logos' => $slots,
+            'organization_logo_path' => $firstLogo,
         ]);
 
         return back()->with('status', 'Pengaturan akun dan profil instansi berhasil diperbarui.');
