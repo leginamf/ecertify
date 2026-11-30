@@ -331,7 +331,7 @@ class ParticipantController extends Controller
         $selectedSlotNumbers = [];
 
         $existingOfficialLogo = $sessionLogoSlots[1] ?? $userLogoSlots[1] ?? null;
-        if (empty($existingOfficialLogo) && !$request->hasFile('organization_logos.1')) {
+        if ($hasSlotSelection && empty($existingOfficialLogo) && !$request->hasFile('organization_logos.1')) {
             return back()->withInput()->withErrors([
                 'organization_logos.1' => 'Logo Instansi Resmi wajib diisi (unggah pada form ini atau di Pengaturan & Instansi).',
             ]);

@@ -55,9 +55,20 @@ class ParticipantPreviewTest extends TestCase
 
         $response->assertOk()
             ->assertViewIs('certificates.participants-preview')
-            ->assertViewHas('participants', [
-                ['name' => 'Ayu Lestari', 'institution' => 'Universitas Contoh'],
-            ])
+            ->assertViewHas('participants', function (array $participants): bool {
+                if (count($participants) !== 1) {
+                    return false;
+                }
+
+                $first = $participants[0];
+
+                return ($first['name'] ?? null) === 'Ayu Lestari'
+                    && ($first['institution'] ?? null) === 'Universitas Contoh'
+                    && !empty($first['certificate_id'])
+                    && !empty($first['certificate_number'])
+                    && !empty($first['verification_code'])
+                    && !empty($first['signer_qr_image']);
+            })
             ->assertViewHas('certificateData.organization_name', 'Organisasi Contoh')
             ->assertSee('Sertifikat Siap Diunduh')
             ->assertSee('Organisasi Contoh')
