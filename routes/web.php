@@ -45,17 +45,27 @@ Route::middleware('auth')->group(function () {
         ->name('participants.preview');
 
     Route::get('/certificates/create/{template}', function ($template) {
-    $selectedTemplate = \App\Models\Template::where('slug', $template)
-        ->orWhere('id', $template)
-        ->firstOrFail();
+        $selectedTemplate = \App\Models\Template::query()
+            ->where('slug', $template)
+            ->when(is_numeric($template), fn ($query) => $query->orWhere('id', (int) $template))
+            ->first();
 
-    return view('certificates.create', [
-        'template' => $selectedTemplate->slug ?? $selectedTemplate->id,
-        'templateModel' => $selectedTemplate,
-        'certificateData' => session('certificateData', []),
-        'participants' => session('certificateParticipants', []),
-    ]);
-})->name('certificates.create');
+        $builtIn = [
+            'elegant-gold',
+            'modern-blue',
+            'academic-green',
+            'classic-black',
+        ];
+
+        abort_unless($selectedTemplate || in_array($template, $builtIn, true), 404);
+
+        return view('certificates.create', [
+            'template' => $selectedTemplate ? ($selectedTemplate->slug ?? $selectedTemplate->id) : $template,
+            'templateModel' => $selectedTemplate,
+            'certificateData' => session('certificateData', []),
+            'participants' => session('certificateParticipants', []),
+        ]);
+    })->name('certificates.create');
 
     Route::middleware('auth')->group(function () {
         Route::get('/pengaturan', [UserSettingController::class, 'edit'])->name('user.settings.edit');

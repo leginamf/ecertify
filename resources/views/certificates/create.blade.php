@@ -550,6 +550,20 @@
                            placeholder="Contoh: Ketua Pelaksana">
                 </div>
 
+                <div class="form-group">
+                    <label for="signature">Upload Tanda Tangan (Opsional)</label>
+                    @if (session('certificateSignature'))
+                        <p style="font-size:13px;color:#065F46;margin-bottom:8px;">
+                            Tanda tangan tersimpan. Pilih file baru hanya jika ingin menggantinya.
+                        </p>
+                    @endif
+                    <input type="file"
+                           id="signature"
+                           name="signature"
+                           accept=".png,.jpg,.jpeg">
+                    <span class="hint">Format PNG, JPG, atau JPEG (maks. 2MB).</span>
+                </div>
+
                 <hr class="divider">
 
                 <h2>Data Peserta</h2>
