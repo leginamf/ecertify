@@ -41,8 +41,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/participants/template', [ParticipantController::class, 'downloadTemplate'])
         ->name('participants.template');
 
+    Route::get('/participants/preview', [ParticipantController::class, 'showPreview'])
+        ->name('participants.preview.show');
+
     Route::post('/participants/preview', [ParticipantController::class, 'preview'])
         ->name('participants.preview');
+
+    Route::patch('/participants/preview/{index}', [ParticipantController::class, 'updatePreviewCertificate'])
+        ->whereNumber('index')
+        ->name('participants.preview.update');
 
     Route::get('/certificates/create/{template}', function ($template) {
         $selectedTemplate = \App\Models\Template::query()
@@ -112,15 +119,17 @@ Route::middleware('auth')->group(function () {
 
 //QR CODE
 Route::get('/signer/{verification_code}', function (string $verificationCode) {
-    $certificate = Certificate::with('batch') // sesuaikan nama relasi ke batch/template jika ada
+    $certificate = Certificate::with('batch')
         ->where('verification_code', $verificationCode)
         ->firstOrFail();
 
     $batch = $certificate->batch ?? null;
+    $resolved = $certificate->resolvedBatchData();
 
     return view('certificates.signer-identity', [
         'certificate' => $certificate,
         'batch' => $batch,
+        'resolved' => $resolved,
     ]);
 })->name('certificates.signer');
 

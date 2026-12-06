@@ -11,6 +11,8 @@ class CertificateBatch extends Model
     protected $fillable = [
         'user_id',
         'template',
+        'document_code',
+        'organizer_code',
         'organization_name',
         'event_name',
         'event_date',

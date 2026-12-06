@@ -28,6 +28,9 @@
             </div>
 
             <p class="certificate-eyebrow">SERTIFIKAT PENGHARGAAN</p>
+            @if (!empty($participant['certificate_number']))
+                <p class="certificate-number">Nomor: {{ $participant['certificate_number'] }}</p>
+            @endif
             <h2 class="certificate-title">{{ $certificateData['event_name'] ?: 'Sertifikat Partisipasi' }}</h2>
         </div>
     </div>
@@ -49,17 +52,19 @@
     <div class="certificate-footer">
         <div class="certificate-signature">
             <div class="signature-top">
-                @if (!empty($certificateData['event_date']))
-                    <span class="footer-value signature-date">
-                        {{ \Illuminate\Support\Carbon::parse($certificateData['event_date'])->translatedFormat('d F Y') }}
-                    </span>
-                @endif
+                <div class="signature-top-inner">
+                    @if (!empty($certificateData['event_date']))
+                        <span class="footer-value signature-date">
+                            {{ \Illuminate\Support\Carbon::parse($certificateData['event_date'])->translatedFormat('d F Y') }}
+                        </span>
+                    @endif
 
-                @if (!empty($signatureImage))
-                    <img class="signature" src="{{ $signatureImage }}" alt="Tanda Tangan">
-                @else
-                    <div class="signature-placeholder"></div>
-                @endif
+                    @if (!empty($signatureImage))
+                        <img class="signature" src="{{ $signatureImage }}" alt="Tanda Tangan">
+                    @else
+                        <div class="signature-placeholder"></div>
+                    @endif
+                </div>
             </div>
 
             <span class="signature-line"></span>
@@ -78,9 +83,11 @@
 
             @if ($qrCode)
                 <div class="qr-top">
-                    <div class="qr-wrapper">
-                        <span class="qr-scan-text">SCAN</span>
-                        <img class="signer-qr" src="{{ $qrCode }}" alt="QR Code Verifikasi">
+                    <div class="qr-top-inner">
+                        <div class="qr-wrapper">
+                            <span class="qr-scan-text">SCAN</span>
+                            <img class="signer-qr" src="{{ $qrCode }}" alt="QR Code Verifikasi">
+                        </div>
                     </div>
                 </div>
                 <span class="footer-label qr-caption">VERIFIKASI SERTIFIKAT</span>

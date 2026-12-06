@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use App\Models\Template;
+use App\Support\CertificateNumberFormatter;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class CmsController extends Controller
@@ -148,6 +149,7 @@ class CmsController extends Controller
                 'signer_position' => $validated['signer_position'] ?? null,
             ]);
 
+            $seq = 1;
             foreach ($validated['participants'] ?? [] as $row) {
                 $name = trim((string) ($row['name'] ?? ''));
                 if ($name === '') {
@@ -157,7 +159,14 @@ class CmsController extends Controller
                 Certificate::create([
                     'certificate_batch_id' => $batch->id,
                     'user_id' => $batch->user_id,
-                    'certificate_number' => 'CERT-' . now()->format('Ymd') . '-' . strtoupper(Str::random(5)),
+                    'certificate_number' => CertificateNumberFormatter::format(
+                        $seq++,
+                        $batch->id,
+                        $batch->document_code,
+                        $batch->organizer_code,
+                        $batch->organization_name,
+                        optional($batch->event_date)->format('Y-m-d')
+                    ),
                     'verification_code' => strtoupper(Str::random(10)),
                     'recipient_name' => $name,
                     'institution' => trim((string) ($row['institution'] ?? '')) ?: null,
@@ -260,7 +269,14 @@ class CmsController extends Controller
                     $created = Certificate::create([
                         'certificate_batch_id' => $batch->id,
                         'user_id' => $batch->user_id,
-                        'certificate_number' => 'CERT-' . now()->format('Ymd') . '-' . strtoupper(Str::random(5)),
+                        'certificate_number' => CertificateNumberFormatter::format(
+                            count($keptIds) + 1,
+                            $batch->id,
+                            $batch->document_code,
+                            $batch->organizer_code,
+                            $batch->organization_name,
+                            optional($batch->event_date)->format('Y-m-d')
+                        ),
                         'verification_code' => strtoupper(Str::random(10)),
                         'recipient_name' => $name,
                         'institution' => $institution,
@@ -459,6 +475,8 @@ class CmsController extends Controller
 
         $filename = Str::slug($certificate->recipient_name) ?: 'peserta';
 
+        $resolvedBatchData = $certificate->resolvedBatchData();
+
         return Pdf::loadView('certificates.certificate-pdf', [
             'participant' => [
                 'name' => $certificate->recipient_name,
@@ -466,15 +484,7 @@ class CmsController extends Controller
                 'certificate_number' => $certificate->certificate_number,
                 'verification_code' => $certificate->verification_code,
             ],
-            'certificateData' => [
-                'organization_name' => $batch?->organization_name,
-                'event_name' => $batch?->event_name,
-                'event_date' => optional($batch?->event_date)->format('Y-m-d'),
-                'description' => $batch?->description,
-                'signer_name' => $batch?->signer_name,
-                'signer_position' => $batch?->signer_position,
-                'template' => $batch?->template ?? 'elegant-gold',
-            ],
+            'certificateData' => $resolvedBatchData,
             'signatureImage' => $signatureImage,
             'signerQrImage' => $signerQrImage,
             'templateBackground' => $templateBackground,

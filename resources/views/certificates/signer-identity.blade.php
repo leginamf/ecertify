@@ -71,27 +71,27 @@
 
         <div class="row">
             <div class="label">Nama Penandatangan</div>
-            <div class="value">{{ $batch->signer_name ?? '-' }}</div>
+            <div class="value">{{ $resolved['signer_name'] ?? $batch->signer_name ?? '-' }}</div>
         </div>
 
         <div class="row">
             <div class="label">Jabatan / Peran</div>
-            <div class="value">{{ $batch->signer_position ?? '-' }}</div>
+            <div class="value">{{ $resolved['signer_position'] ?? $batch->signer_position ?? '-' }}</div>
         </div>
 
         <div class="row">
             <div class="label">Organisasi / Penyelenggara</div>
-            <div class="value">{{ $batch->organization_name ?? '-' }}</div>
+            <div class="value">{{ $resolved['organization_name'] ?? $batch->organization_name ?? '-' }}</div>
         </div>
 
         <div class="row">
             <div class="label">Nama Kegiatan</div>
-            <div class="value">{{ $batch->event_name ?? '-' }}</div>
+            <div class="value">{{ $resolved['event_name'] ?? $batch->event_name ?? '-' }}</div>
         </div>
 
         <div class="row">
             <div class="label">Tanggal Kegiatan</div>
-            <div class="value">{{ $batch->event_date ?? '-' }}</div>
+            <div class="value">{{ $resolved['event_date'] ?? $batch->event_date ?? '-' }}</div>
         </div>
 
         <div class="row">

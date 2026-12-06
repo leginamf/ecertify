@@ -6,6 +6,7 @@ use App\Models\Certificate;
 use App\Models\CertificateBatch;
 use App\Models\Template;
 use App\Models\User;
+use App\Support\CertificateNumberFormatter;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\Request;
@@ -170,6 +171,8 @@ class ParticipantController extends Controller
             'selected_logo_slots' => 'nullable|array',
             'selected_logo_slots.*' => 'nullable|boolean',
             'organization_name' => 'nullable|string|max:255',
+            'document_code' => 'nullable|string|max:30',
+            'organizer_code' => 'nullable|string|max:40',
             'event_name' => 'nullable|string|max:255',
             'event_date' => 'nullable|date',
             'description' => 'nullable|string|max:2000',
@@ -295,6 +298,8 @@ class ParticipantController extends Controller
 
         $certificateData = $request->only([
             'organization_name',
+            'document_code',
+            'organizer_code',
             'event_name',
             'event_date',
             'description',
@@ -303,6 +308,11 @@ class ParticipantController extends Controller
             'quantity',
             'template',
         ]);
+        $certificateData['document_code'] = CertificateNumberFormatter::sanitizeDocumentCode($certificateData['document_code'] ?? null);
+        $certificateData['organizer_code'] = CertificateNumberFormatter::resolveOrganizerCode(
+            $certificateData['organizer_code'] ?? null,
+            $certificateData['organization_name'] ?? null
+        );
         $certificateData['input_mode'] = $inputMode;
         if (empty($certificateData['quantity'])) {
             $certificateData['quantity'] = count($participants);
@@ -374,12 +384,15 @@ class ParticipantController extends Controller
         $certificateData['organization_logos'] = $activeLogoPaths;
 
         // SIMPAN KE DATABASE AGAR MUNCUL DI CMS
-        DB::transaction(function () use ($certificateData, &$participants, $currentUser, $freeToUse, $paidToUse): void {
+        $createdBatchId = null;
+        DB::transaction(function () use ($certificateData, &$participants, $currentUser, $freeToUse, $paidToUse, &$createdBatchId): void {
             $userId = $currentUser?->id;
 
             $batch = CertificateBatch::create([
                 'user_id' => $userId,
                 'template' => $certificateData['template'],
+                'document_code' => $certificateData['document_code'],
+                'organizer_code' => $certificateData['organizer_code'],
                 'organization_name' => $certificateData['organization_name'] ?? null,
                 'event_name' => $certificateData['event_name'] ?? null,
                 'event_date' => $certificateData['event_date'] ?? null,
@@ -389,12 +402,22 @@ class ParticipantController extends Controller
                 'signature_path' => $certificateData['signature'] ?? null,
                 'organization_logos' => $certificateData['organization_logos'] ?? [],
             ]);
+            $createdBatchId = $batch->id;
 
             foreach ($participants as $i => $participant) {
+                $certificateNumber = CertificateNumberFormatter::format(
+                    $i + 1,
+                    $batch->id,
+                    $certificateData['document_code'] ?? null,
+                    $certificateData['organizer_code'] ?? null,
+                    $certificateData['organization_name'] ?? null,
+                    $certificateData['event_date'] ?? null
+                );
+
                 $cert = Certificate::create([
                     'certificate_batch_id' => $batch->id,
                     'user_id' => $userId,
-                    'certificate_number' => 'CERT-' . now()->format('Ymd') . '-' . strtoupper(Str::random(5)),
+                    'certificate_number' => $certificateNumber,
                     'verification_code' => strtoupper(Str::random(10)),
                     'recipient_name' => $participant['name'],
                     'institution' => $participant['institution'] ?? null,
@@ -404,6 +427,7 @@ class ParticipantController extends Controller
                 $participants[$i]['certificate_number'] = $cert->certificate_number;
                 $participants[$i]['verification_code'] = $cert->verification_code;
                 $participants[$i]['signer_qr_image'] = $this->signerQrDataUri($cert->verification_code);
+                $participants[$i]['overrides'] = [];
             }
 
             if ($currentUser) {
@@ -426,13 +450,20 @@ class ParticipantController extends Controller
             }
         });
 
+        $certificateData['batch_id'] = $createdBatchId;
+
         session([
             'certificateParticipants' => $participants,
             'certificateData' => $certificateData,
             'certificateSignature' => $certificateData['signature'],
         ]);
 
-        $signatureImage = $this->signatureDataUri($certificateData['signature']);
+        return $this->renderPreviewView($participants, $certificateData);
+    }
+
+    private function renderPreviewView(array $participants, array $certificateData)
+    {
+        $signatureImage = $this->signatureDataUri($certificateData['signature'] ?? null);
         $signerQrImage = $participants[0]['signer_qr_image'] ?? null;
         $templateBackground = $this->templateBackgroundDataUri($certificateData['template'] ?? null);
         $logoImages = $this->logoDataUris($certificateData['organization_logos'] ?? []);
@@ -447,6 +478,218 @@ class ParticipantController extends Controller
         ]);
     }
 
+    public function showPreview()
+    {
+        $participants = session('certificateParticipants', []);
+        $certificateData = session('certificateData');
+
+        if (count($participants) === 0 || !$certificateData) {
+            return redirect()->route('home');
+        }
+
+        return $this->renderPreviewView($participants, $certificateData);
+    }
+
+    public function updatePreviewCertificate(Request $request, int $index)
+    {
+        $participants = session('certificateParticipants', []);
+        abort_unless(isset($participants[$index]), 404);
+
+        $certificateData = session('certificateData');
+        abort_unless($certificateData, 404);
+
+        $validated = $request->validate([
+            'apply_to_all' => ['nullable', 'boolean'],
+            'recipient_name' => ['required', 'string', 'max:255'],
+            'institution' => ['nullable', 'string', 'max:255'],
+            'certificate_number' => ['required', 'string', 'max:120'],
+            'organization_name' => ['nullable', 'string', 'max:255'],
+            'event_name' => ['nullable', 'string', 'max:255'],
+            'event_date' => ['nullable', 'date'],
+            'description' => ['nullable', 'string', 'max:2000'],
+            'signer_name' => ['nullable', 'string', 'max:255'],
+            'signer_position' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $applyToAll = $request->boolean('apply_to_all');
+        $sharedFields = [
+            'organization_name',
+            'event_name',
+            'event_date',
+            'description',
+            'signer_name',
+            'signer_position',
+        ];
+
+        $currentParticipant = $participants[$index];
+        $currentEffective = array_merge($certificateData, $currentParticipant['overrides'] ?? []);
+        $institutionChanged = trim((string) ($validated['institution'] ?? '')) !== trim((string) ($currentParticipant['institution'] ?? ''));
+
+        $editedNumber = trim((string) $validated['certificate_number']);
+        $originalNumber = trim((string) ($currentParticipant['certificate_number'] ?? ''));
+        $numberChanged = $editedNumber !== $originalNumber;
+
+        /** @var User|null $currentUser */
+        $currentUser = Auth::user();
+        $targetCertId = $currentParticipant['certificate_id'] ?? null;
+
+        if ($targetCertId) {
+            $targetCert = Certificate::query()->findOrFail($targetCertId);
+            if ($currentUser && ($currentUser->role ?? 'user') !== 'admin' && (int) $targetCert->user_id !== (int) $currentUser->id) {
+                abort(403);
+            }
+        }
+
+        $newNumberSuffix = null;
+        if ($applyToAll && $numberChanged && str_contains($editedNumber, '/')) {
+            $slashPos = strpos($editedNumber, '/');
+            $newNumberSuffix = substr($editedNumber, $slashPos + 1);
+        }
+
+        try {
+            DB::transaction(function () use (
+                $applyToAll,
+                $validated,
+                $sharedFields,
+                &$participants,
+                &$certificateData,
+                $index,
+                $institutionChanged,
+                $editedNumber,
+                $numberChanged,
+                $newNumberSuffix
+            ): void {
+                if (!$applyToAll) {
+                    $certId = $participants[$index]['certificate_id'] ?? null;
+
+                    if ($certId && Certificate::where('certificate_number', $editedNumber)->where('id', '!=', $certId)->exists()) {
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            'certificate_number' => "Nomor sertifikat \"{$editedNumber}\" sudah digunakan oleh sertifikat lain.",
+                        ]);
+                    }
+
+                    $overrides = [];
+                    foreach ($sharedFields as $field) {
+                        $val = $validated[$field] ?? null;
+                        $batchVal = $certificateData[$field] ?? null;
+                        if ((string) ($val ?? '') !== (string) ($batchVal ?? '')) {
+                            $overrides[$field] = $val;
+                        }
+                    }
+
+                    if ($certId) {
+                        Certificate::query()->whereKey($certId)->update([
+                            'recipient_name' => trim((string) $validated['recipient_name']),
+                            'institution' => trim((string) ($validated['institution'] ?? '')) ?: null,
+                            'certificate_number' => $editedNumber,
+                            'custom_data' => count($overrides) > 0 ? $overrides : null,
+                        ]);
+                    }
+
+                    $participants[$index]['name'] = trim((string) $validated['recipient_name']);
+                    $participants[$index]['institution'] = trim((string) ($validated['institution'] ?? ''));
+                    $participants[$index]['certificate_number'] = $editedNumber;
+                    $participants[$index]['overrides'] = $overrides;
+
+                    return;
+                }
+
+                // Apply to all certificates in batch
+                $batchId = $certificateData['batch_id'] ?? null;
+                if (!$batchId && !empty($participants[$index]['certificate_id'])) {
+                    $batchId = Certificate::query()->whereKey($participants[$index]['certificate_id'])->value('certificate_batch_id');
+                }
+
+                if ($batchId) {
+                    CertificateBatch::query()->whereKey($batchId)->update([
+                        'organization_name' => $validated['organization_name'] ?? null,
+                        'event_name' => $validated['event_name'] ?? null,
+                        'event_date' => $validated['event_date'] ?? null,
+                        'description' => $validated['description'] ?? null,
+                        'signer_name' => $validated['signer_name'] ?? null,
+                        'signer_position' => $validated['signer_position'] ?? null,
+                    ]);
+                }
+
+                foreach ($sharedFields as $field) {
+                    $certificateData[$field] = $validated[$field] ?? null;
+                }
+
+                $plannedNumbers = [];
+                foreach ($participants as $i => $item) {
+                    $candidateNumber = $item['certificate_number'] ?? '';
+                    if ($i === $index) {
+                        $candidateNumber = $editedNumber;
+                    } elseif ($newNumberSuffix !== null) {
+                        $oldNum = (string) ($item['certificate_number'] ?? '');
+                        $prefix = str_contains($oldNum, '/')
+                            ? substr($oldNum, 0, strpos($oldNum, '/'))
+                            : str_pad((string) ($i + 1), 3, '0', STR_PAD_LEFT);
+                        $candidateNumber = $prefix . '/' . $newNumberSuffix;
+                    }
+
+                    if (in_array($candidateNumber, $plannedNumbers, true)) {
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            'certificate_number' => "Nomor sertifikat \"{$candidateNumber}\" bentrok di dalam batch. Pastikan nomor urut tetap unik.",
+                        ]);
+                    }
+
+                    $itemCertId = $item['certificate_id'] ?? null;
+                    if ($candidateNumber !== '' && Certificate::where('certificate_number', $candidateNumber)->when($itemCertId, fn ($q) => $q->where('id', '!=', $itemCertId))->exists()) {
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            'certificate_number' => "Nomor sertifikat \"{$candidateNumber}\" sudah digunakan oleh sertifikat lain di database.",
+                        ]);
+                    }
+
+                    $plannedNumbers[$i] = $candidateNumber;
+                }
+
+                foreach ($participants as $i => $item) {
+                    $updatedName = $i === $index
+                        ? trim((string) $validated['recipient_name'])
+                        : ($item['name'] ?? '');
+                    $updatedInstitution = ($i === $index || $institutionChanged)
+                        ? trim((string) ($validated['institution'] ?? ''))
+                        : ($item['institution'] ?? '');
+                    $updatedNumber = $plannedNumbers[$i] ?? ($item['certificate_number'] ?? '');
+
+                    if (!empty($item['certificate_id'])) {
+                        Certificate::query()->whereKey($item['certificate_id'])->update([
+                            'recipient_name' => $updatedName,
+                            'institution' => $updatedInstitution !== '' ? $updatedInstitution : null,
+                            'certificate_number' => $updatedNumber,
+                            'custom_data' => null,
+                        ]);
+                    }
+
+                    $participants[$i]['name'] = $updatedName;
+                    $participants[$i]['institution'] = $updatedInstitution;
+                    $participants[$i]['certificate_number'] = $updatedNumber;
+                    $participants[$i]['overrides'] = [];
+                }
+            });
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return redirect()
+                ->route('participants.preview.show')
+                ->withErrors($e->errors())
+                ->withInput()
+                ->with('editingIndex', $index);
+        }
+
+        session([
+            'certificateParticipants' => $participants,
+            'certificateData' => $certificateData,
+        ]);
+
+        $scopeMessage = $applyToAll
+            ? 'Perubahan berhasil diterapkan ke seluruh sertifikat pada batch ini.'
+            : "Perubahan hanya diterapkan pada sertifikat milik {$participants[$index]['name']}.";
+
+        return redirect()
+            ->route('participants.preview.show')
+            ->with('status', $scopeMessage);
+    }
+
     public function downloadCertificate(int $index)
     {
         $participants = session('certificateParticipants', []);
@@ -455,6 +698,11 @@ class ParticipantController extends Controller
         $certificateData = session('certificateData');
         abort_unless($certificateData, 404);
 
+        $effectiveCertificateData = array_merge(
+            $certificateData,
+            is_array($participants[$index]['overrides'] ?? null) ? $participants[$index]['overrides'] : []
+        );
+
         if (!empty($participants[$index]['certificate_id'])) {
             Certificate::query()
                 ->whereKey($participants[$index]['certificate_id'])
@@ -462,7 +710,7 @@ class ParticipantController extends Controller
         }
 
         $signatureImage = $this->signatureDataUri(
-            $certificateData['signature'] ?? null
+            $effectiveCertificateData['signature'] ?? null
         );
 
         $signerQrImage = $this->signerQrDataUri(
@@ -470,18 +718,18 @@ class ParticipantController extends Controller
         );
 
         $templateBackground = $this->templateBackgroundDataUri(
-            $certificateData['template'] ?? null
+            $effectiveCertificateData['template'] ?? null
         );
 
         $logoImages = $this->logoDataUris(
-            $certificateData['organization_logos'] ?? []
+            $effectiveCertificateData['organization_logos'] ?? []
         );
 
         $filename = Str::slug($participants[$index]['name']) ?: 'peserta';
 
         return Pdf::loadView('certificates.certificate-pdf', [
             'participant' => $participants[$index],
-            'certificateData' => $certificateData,
+            'certificateData' => $effectiveCertificateData,
             'signatureImage' => $signatureImage,
             'signerQrImage' => $signerQrImage,
             'templateBackground' => $templateBackground,

@@ -611,6 +611,27 @@
                            placeholder="Contoh: Politeknik Mardira Indonesia">
                 </div>
 
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;" class="form-group">
+                    <div>
+                        <label for="document_code">Kode Jenis Dokumen</label>
+                        <input type="text"
+                               id="document_code"
+                               name="document_code"
+                               value="{{ old('document_code', $certificateData['document_code'] ?? 'SERT') }}"
+                               placeholder="Contoh: SERT / PANITIA">
+                        <span class="hint">Default: SERT (format: 001/SERT/ORG-B#/XII/2026)</span>
+                    </div>
+                    <div>
+                        <label for="organizer_code">Kode Penyelenggara (Opsional)</label>
+                        <input type="text"
+                               id="organizer_code"
+                               name="organizer_code"
+                               value="{{ old('organizer_code', $certificateData['organizer_code'] ?? '') }}"
+                               placeholder="Contoh: HIMA / BEM">
+                        <span class="hint">Otomatis dari Nama Organisasi jika dikosongkan.</span>
+                    </div>
+                </div>
+
                 <div class="form-group">
                     <label>Logo Instansi Resmi &amp; Sponsorship</label>
                     <input type="hidden" name="logo_slots_submitted" value="1">
