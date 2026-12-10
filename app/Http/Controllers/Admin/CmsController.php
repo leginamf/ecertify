@@ -6,14 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\Certificate;
 use App\Models\CertificateBatch;
 use App\Models\User;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use App\Models\Template;
+use App\Support\CertificateAssetHelper;
 use App\Support\CertificateNumberFormatter;
-use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class CmsController extends Controller
 {
@@ -404,92 +403,9 @@ class CmsController extends Controller
 
     public function downloadPdf(Certificate $certificate)
     {
-        $batch = $certificate->batch;
-        $signatureImage = null;
-
-        if ($batch && $batch->signature_path && Storage::disk('local')->exists($batch->signature_path)) {
-            $fullPath = Storage::disk('local')->path($batch->signature_path);
-            $mime = function_exists('mime_content_type')
-                ? (mime_content_type($fullPath) ?: 'image/png')
-                : 'image/png';
-
-            $signatureImage = 'data:' . $mime . ';base64,' . base64_encode(
-                Storage::disk('local')->get($batch->signature_path)
-            );
-        }
-
-        $templateBackground = null;
-        if ($batch && $batch->template) {
-            $customTemplate = Template::query()
-                ->where(function ($query) use ($batch) {
-                    $query->where('slug', $batch->template);
-                    if (is_numeric($batch->template)) {
-                        $query->orWhere('id', (int) $batch->template);
-                    }
-                })
-                ->first();
-
-            if ($customTemplate && $customTemplate->image_path && Storage::disk('public')->exists($customTemplate->image_path)) {
-                $tplFullPath = Storage::disk('public')->path($customTemplate->image_path);
-                $tplMime = function_exists('mime_content_type')
-                    ? (mime_content_type($tplFullPath) ?: 'image/png')
-                    : 'image/png';
-
-                $templateBackground = 'data:' . $tplMime . ';base64,' . base64_encode(
-                    Storage::disk('public')->get($customTemplate->image_path)
-                );
-            }
-        }
-
-        $signerQrImage = null;
-        if ($certificate->verification_code) {
-            $url = route('certificates.signer', ['verification_code' => $certificate->verification_code]);
-            $svg = QrCode::format('svg')
-                ->size(110)
-                ->margin(1)
-                ->errorCorrection('M')
-                ->generate($url);
-            $signerQrImage = 'data:image/svg+xml;base64,' . base64_encode((string) $svg);
-        }
-
-        $logoPaths = [];
-        if ($batch && is_array($batch->organization_logos) && count($batch->organization_logos) > 0) {
-            $logoPaths = $batch->organization_logos;
-        } elseif ($batch && $batch->user) {
-            $logoPaths = array_values(array_filter($batch->user->resolvedOrganizationLogos()));
-        }
-
-        $logoImages = [];
-        foreach ($logoPaths as $logoPath) {
-            $cleanPath = ltrim((string) $logoPath, '/');
-            if ($cleanPath !== '' && Storage::disk('public')->exists($cleanPath)) {
-                $logoFullPath = Storage::disk('public')->path($cleanPath);
-                $logoMime = function_exists('mime_content_type')
-                    ? (mime_content_type($logoFullPath) ?: 'image/png')
-                    : 'image/png';
-                $logoImages[] = 'data:' . $logoMime . ';base64,' . base64_encode(
-                    Storage::disk('public')->get($cleanPath)
-                );
-            }
-        }
-
         $filename = Str::slug($certificate->recipient_name) ?: 'peserta';
 
-        $resolvedBatchData = $certificate->resolvedBatchData();
-
-        return Pdf::loadView('certificates.certificate-pdf', [
-            'participant' => [
-                'name' => $certificate->recipient_name,
-                'institution' => $certificate->institution,
-                'certificate_number' => $certificate->certificate_number,
-                'verification_code' => $certificate->verification_code,
-            ],
-            'certificateData' => $resolvedBatchData,
-            'signatureImage' => $signatureImage,
-            'signerQrImage' => $signerQrImage,
-            'templateBackground' => $templateBackground,
-            'logoImages' => $logoImages,
-        ])->setPaper('a4', 'landscape')
+        return CertificateAssetHelper::buildPdfForCertificate($certificate)
             ->download("sertifikat-{$filename}.pdf");
     }
 }

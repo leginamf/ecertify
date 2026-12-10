@@ -29,7 +29,12 @@
                                 </span>
                             </td>
                             <td class="py-3 px-4 font-medium text-[#2B1D14]">{{ $user->certificates_count }}</td>
-                            <td class="py-3 px-4 text-[#5C483B]">{{ $user->free_certificates_used }} / 5</td>
+                            <td class="py-3 px-4 text-[#5C483B]">
+                                {{ $user->free_certificates_used }} / {{ $user->free_quota_limit ?? 5 }}
+                                @if (($user->paid_quota ?? 0) > 0)
+                                    <span class="ml-1 text-xs font-semibold text-[#7C4D2B]">(+{{ $user->paid_quota }} berbayar)</span>
+                                @endif
+                            </td>
                             <td class="py-3 px-4 text-right">
                                 <form method="POST"
                                       action="{{ route('admin.users.reset-quota', $user) }}"

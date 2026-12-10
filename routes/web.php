@@ -3,11 +3,12 @@
 use App\Http\Controllers\Admin\CmsController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ParticipantController;
-use Illuminate\Support\Facades\Auth;
-use App\Http\Controllers\UserSettingController;
-use Illuminate\Support\Facades\Route;
-use App\Models\Certificate;
 use App\Http\Controllers\SubscriptionController;
+use App\Http\Controllers\UserDashboardController;
+use App\Http\Controllers\UserSettingController;
+use App\Models\Certificate;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 
 
 // LANDING PAGE
@@ -15,7 +16,8 @@ Route::get('/', function () {
     $remaining = null;
 
     if (Auth::check()) {
-        $remaining = max(0, 5 - Auth::user()->free_certificates_used);
+        $freeLimit = (int) (Auth::user()->free_quota_limit ?? SubscriptionController::FREE_QUOTA_LIMIT);
+        $remaining = max(0, $freeLimit - (int) Auth::user()->free_certificates_used);
     }
 
     $templates = \App\Models\Template::where('is_active', true)->latest()->get();
@@ -34,9 +36,14 @@ Route::middleware('guest')->group(function () {
 
 // ROUTE PENGGUNA LOGIN (USER)
 Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
+    Route::get('/dashboard', [UserDashboardController::class, 'index'])
+        ->name('dashboard');
+    Route::get('/dashboard/certificates/{certificate}/download', [UserDashboardController::class, 'downloadCertificate'])
+        ->name('dashboard.certificates.download');
+    Route::get('/dashboard/batches/{batch}/download-zip', [UserDashboardController::class, 'downloadBatchZip'])
+        ->name('dashboard.batches.zip');
+    Route::get('/dashboard/batches/{batch}/preview', [UserDashboardController::class, 'openInPreview'])
+        ->name('dashboard.batches.preview');
 
     Route::get('/participants/template', [ParticipantController::class, 'downloadTemplate'])
         ->name('participants.template');
@@ -102,11 +109,12 @@ Route::middleware('auth')->group(function () {
         ]);
     })->name('certificates.create');
 
-    Route::middleware('auth')->group(function () {
-        Route::get('/pengaturan', [UserSettingController::class, 'edit'])->name('user.settings.edit');
-        Route::put('/pengaturan/profil', [UserSettingController::class, 'updateProfile'])->name('user.settings.profile.update');
-        Route::put('/pengaturan/password', [UserSettingController::class, 'updatePassword'])->name('user.settings.password.update');
-});
+    Route::get('/pengaturan', [UserSettingController::class, 'edit'])->name('user.settings.edit');
+    Route::put('/pengaturan/profil', [UserSettingController::class, 'updateProfile'])->name('user.settings.profile.update');
+    Route::put('/pengaturan/password', [UserSettingController::class, 'updatePassword'])->name('user.settings.password.update');
+
+    Route::get('/berlangganan', [SubscriptionController::class, 'index'])->name('user.subscription.index');
+    Route::post('/berlangganan/beli-kuota', [SubscriptionController::class, 'buyQuota'])->name('user.subscription.buy');
 
     Route::get('/certificates/download/{index}', [ParticipantController::class, 'downloadCertificate'])
         ->whereNumber('index')
@@ -114,8 +122,6 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });
-    Route::get('/berlangganan', [SubscriptionController::class, 'index'])->name('user.subscription.index');
-    Route::post('/berlangganan/beli-kuota', [SubscriptionController::class, 'buyQuota'])->name('user.subscription.buy');
 
 //QR CODE
 Route::get('/signer/{verification_code}', function (string $verificationCode) {

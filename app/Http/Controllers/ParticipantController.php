@@ -4,11 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Certificate;
 use App\Models\CertificateBatch;
-use App\Models\Template;
 use App\Models\User;
+use App\Support\CertificateAssetHelper;
 use App\Support\CertificateNumberFormatter;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -17,106 +16,9 @@ use Illuminate\Support\Str;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
-use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class ParticipantController extends Controller
 {
-    private function fileToDataUri(string $diskName, ?string $path): ?string
-    {
-        if (!$path) {
-            return null;
-        }
-
-        /** @var FilesystemAdapter $disk */
-        $disk = Storage::disk($diskName);
-
-        if (!$disk->exists($path)) {
-            return null;
-        }
-
-        $fullPath = $disk->path($path);
-        $mimeType = function_exists('mime_content_type')
-            ? (mime_content_type($fullPath) ?: 'image/png')
-            : 'image/png';
-
-        $content = $disk->get($path);
-
-        return 'data:' . $mimeType . ';base64,' . base64_encode($content);
-    }
-
-    private function signerQrDataUri(?string $verificationCode): ?string
-    {
-        if (!$verificationCode) {
-            return null;
-        }
-
-        $url = route('certificates.signer', ['verification_code' => $verificationCode]);
-
-        $svg = QrCode::format('svg')
-            ->size(110)
-            ->margin(1)
-            ->errorCorrection('M')
-            ->generate($url);
-
-        return 'data:image/svg+xml;base64,' . base64_encode((string) $svg);
-    }
-
-    private function findActiveCustomTemplate(?string $templateKey): ?Template
-    {
-        if (!$templateKey) {
-            return null;
-        }
-
-        return Template::query()
-            ->where(function ($query) use ($templateKey) {
-                $query->where('slug', $templateKey);
-                if (is_numeric($templateKey)) {
-                    $query->orWhere('id', (int) $templateKey);
-                }
-            })
-            ->where('is_active', true)
-            ->first();
-    }
-
-    private function templateBackgroundDataUri(?string $templateSlug): ?string
-    {
-        $customTemplate = $this->findActiveCustomTemplate($templateSlug);
-
-        if (!$customTemplate || !$customTemplate->image_path) {
-            return null;
-        }
-
-        return $this->fileToDataUri('public', $customTemplate->image_path);
-    }
-
-    private function signatureDataUri(?string $path): ?string
-    {
-        return $this->fileToDataUri('local', $path);
-    }
-
-    /**
-     * Convert stored public logo paths into base64 data URIs for preview and PDF rendering.
-     *
-     * @param  array<int|string, string|null>  $paths
-     * @return list<string>
-     */
-    private function logoDataUris(array $paths): array
-    {
-        $uris = [];
-
-        foreach ($paths as $path) {
-            if (empty($path)) {
-                continue;
-            }
-
-            $uri = $this->fileToDataUri('public', ltrim((string) $path, '/'));
-            if ($uri) {
-                $uris[] = $uri;
-            }
-        }
-
-        return $uris;
-    }
 
     public function downloadTemplate()
     {
@@ -184,7 +86,7 @@ class ParticipantController extends Controller
                 'string',
                 function ($attribute, mixed $value, \Closure $fail): void {
                     $builtIn = ['elegant-gold', 'modern-blue', 'academic-green', 'classic-black'];
-                    $existsInDb = $this->findActiveCustomTemplate((string) $value) !== null;
+                    $existsInDb = CertificateAssetHelper::findCustomTemplate((string) $value, true) !== null;
 
                     if (!in_array($value, $builtIn, true) && !$existsInDb) {
                         $fail("Field {$attribute} tidak valid atau template tidak aktif.");
@@ -426,7 +328,7 @@ class ParticipantController extends Controller
                 $participants[$i]['certificate_id'] = $cert->id;
                 $participants[$i]['certificate_number'] = $cert->certificate_number;
                 $participants[$i]['verification_code'] = $cert->verification_code;
-                $participants[$i]['signer_qr_image'] = $this->signerQrDataUri($cert->verification_code);
+                $participants[$i]['signer_qr_image'] = CertificateAssetHelper::signerQrDataUri($cert->verification_code);
                 $participants[$i]['overrides'] = [];
             }
 
@@ -463,10 +365,10 @@ class ParticipantController extends Controller
 
     private function renderPreviewView(array $participants, array $certificateData)
     {
-        $signatureImage = $this->signatureDataUri($certificateData['signature'] ?? null);
+        $signatureImage = CertificateAssetHelper::signatureDataUri($certificateData['signature'] ?? null);
         $signerQrImage = $participants[0]['signer_qr_image'] ?? null;
-        $templateBackground = $this->templateBackgroundDataUri($certificateData['template'] ?? null);
-        $logoImages = $this->logoDataUris($certificateData['organization_logos'] ?? []);
+        $templateBackground = CertificateAssetHelper::templateBackgroundDataUri($certificateData['template'] ?? null);
+        $logoImages = CertificateAssetHelper::logoDataUris($certificateData['organization_logos'] ?? []);
 
         return view('certificates.participants-preview', [
             'participants' => $participants,
@@ -709,19 +611,19 @@ class ParticipantController extends Controller
                 ->increment('download_count');
         }
 
-        $signatureImage = $this->signatureDataUri(
+        $signatureImage = CertificateAssetHelper::signatureDataUri(
             $effectiveCertificateData['signature'] ?? null
         );
 
-        $signerQrImage = $this->signerQrDataUri(
+        $signerQrImage = CertificateAssetHelper::signerQrDataUri(
             $participants[$index]['verification_code'] ?? null
         );
 
-        $templateBackground = $this->templateBackgroundDataUri(
+        $templateBackground = CertificateAssetHelper::templateBackgroundDataUri(
             $effectiveCertificateData['template'] ?? null
         );
 
-        $logoImages = $this->logoDataUris(
+        $logoImages = CertificateAssetHelper::logoDataUris(
             $effectiveCertificateData['organization_logos'] ?? []
         );
 

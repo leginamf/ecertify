@@ -37,7 +37,10 @@
 <div class="container">
     <div class="top-bar">
         <h1>Kuota & Pembelian Sertifikat</h1>
-        <a href="{{ url('/') }}">← Kembali ke Beranda</a>
+        <div style="display:flex;gap:14px;align-items:center;">
+            <a href="{{ route('dashboard') }}">Dashboard</a>
+            <a href="{{ url('/') }}">← Kembali ke Beranda</a>
+        </div>
     </div>
 
     @if (session('status'))
