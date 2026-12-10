@@ -229,10 +229,6 @@
     <div class="menu">
         <a href="{{ route('home') }}">Beranda</a>
         <a href="{{ route('dashboard') }}" class="is-active">Dashboard</a>
-        <a href="{{ route('home') }}#templates">Buat Sertifikat</a>
-        <a href="{{ route('user.settings.edit') }}">Pengaturan &amp; Instansi</a>
-        <a href="{{ route('user.subscription.index') }}">Beli Kuota</a>
-
         <form action="{{ route('logout') }}" method="POST">
             @csrf
             <button class="btn" type="submit">Logout</button>

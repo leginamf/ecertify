@@ -652,7 +652,6 @@
 
         @auth
             <a href="{{ route('dashboard') }}">Dashboard</a>
-            <a href="#templates">Buat Sertifikat</a>
             <a href="{{ route('user.settings.edit') }}">Pengaturan & Instansi</a>
             <a href="{{ route('user.subscription.index') }}">Beli Kuota</a>
 
